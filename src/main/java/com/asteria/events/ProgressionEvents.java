@@ -11,8 +11,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -64,10 +64,16 @@ public final class ProgressionEvents {
         }
     }
 
+    /**
+     * Attribute and off-hand relic modifiers only need recalculation when equipment changes,
+     * progression is restored, or a point is spent. Avoid doing the work every server tick.
+     */
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.world.isRemote) return;
-        ProgressionAttributes.apply(event.player, PlayerProgression.get(event.player));
+    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (event.getEntityLiving() instanceof ServerPlayerEntity) {
+            ServerPlayerEntity player = (ServerPlayerEntity) event.getEntityLiving();
+            ProgressionAttributes.apply(player, PlayerProgression.get(player));
+        }
     }
 
     @SubscribeEvent
@@ -75,6 +81,7 @@ public final class ProgressionEvents {
         if (event.getPlayer().world.isRemote) return;
         PlayerProgression oldData = PlayerProgression.get(event.getOriginal());
         oldData.store(event.getPlayer());
+        ProgressionAttributes.apply(event.getPlayer(), oldData);
     }
 
     @SubscribeEvent
@@ -94,7 +101,9 @@ public final class ProgressionEvents {
 
     private static void syncIfServerPlayer(PlayerEntity player) {
         if (player instanceof ServerPlayerEntity) {
-            AsteriaNetwork.sync((ServerPlayerEntity) player);
+            ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
+            ProgressionAttributes.apply(serverPlayer, PlayerProgression.get(serverPlayer));
+            AsteriaNetwork.sync(serverPlayer);
         }
     }
 }
