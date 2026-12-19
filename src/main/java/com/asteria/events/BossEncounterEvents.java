@@ -9,6 +9,8 @@ import net.minecraft.world.BossInfo;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -86,6 +88,31 @@ public final class BossEncounterEvents {
                 }
             }
         }
+        for (ServerPlayerEntity player : new ArrayList<>(encounter.bar.getPlayers())) {
+            encounter.bar.removePlayer(player);
+        }
+        encounter.bar.setVisible(false);
+    }
+
+    @SubscribeEvent
+    public static void onEntityLeaveWorld(EntityLeaveWorldEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity) || event.getWorld().isRemote) return;
+        Encounter encounter = ENCOUNTERS.remove(event.getEntity().getUniqueID());
+        if (encounter != null) clearBar(encounter);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getPlayer().world.isRemote) return;
+        UUID playerId = event.getPlayer().getUniqueID();
+        for (Encounter encounter : ENCOUNTERS.values()) {
+            for (ServerPlayerEntity participant : new ArrayList<>(encounter.bar.getPlayers())) {
+                if (participant.getUniqueID().equals(playerId)) encounter.bar.removePlayer(participant);
+            }
+        }
+    }
+
+    private static void clearBar(Encounter encounter) {
         for (ServerPlayerEntity player : new ArrayList<>(encounter.bar.getPlayers())) {
             encounter.bar.removePlayer(player);
         }
