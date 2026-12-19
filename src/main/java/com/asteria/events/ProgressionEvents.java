@@ -29,8 +29,11 @@ public final class ProgressionEvents {
         ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
         boolean bossKill = victim.getMaxHealth() >= 100.0F;
-        long reward = Math.max(1L, Math.min(bossKill ? 100L : 50L,
-                (long) (victim.getMaxHealth() / 2.0F) * (bossKill ? 2L : 1L)));
+        long baseReward = Math.max(1L, (long) (victim.getMaxHealth() / 2.0F));
+        long reward = bossKill
+                ? Math.min(AsteriaConfig.BOSS_XP_CAP.get(),
+                        baseReward * (long) AsteriaConfig.BOSS_XP_MULTIPLIER.get())
+                : Math.min(50L, baseReward);
         int levelsGained = progression.addXp(reward, AsteriaConfig.BASE_XP.get(),
                 AsteriaConfig.XP_GROWTH.get(), AsteriaConfig.MAX_LEVEL.get());
         progression.store(player);
