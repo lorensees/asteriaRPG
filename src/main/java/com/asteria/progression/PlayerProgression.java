@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundNBT;
 public final class PlayerProgression {
     private static final String KEY = "AsteriaProgression";
     private static final int HARD_LEVEL_CAP = 1000;
+    private static final long XP_CAP = 1_000_000_000_000L;
     private int level;
     private long xp;
     private int unspentPoints;
@@ -14,19 +15,23 @@ public final class PlayerProgression {
     public long getXp() { return xp; }
     public int getUnspentPoints() { return unspentPoints; }
 
-    public long xpToNextLevel(int baseXp) {
+    public long xpToNextLevel(int baseXp, double growth) {
         if (level >= HARD_LEVEL_CAP) return Long.MAX_VALUE;
-        long requirement = (long) baseXp * (level + 1L) * (level + 1L);
-        return Math.max(1L, Math.min(requirement, 1_000_000_000L));
+        double required = Math.max(1.0D, baseXp * Math.pow(Math.max(1.0D, growth), level));
+        return (long) Math.min(required, 1_000_000_000L);
     }
 
-    public int addXp(long amount, int baseXp, int maxLevel) {
-        if (amount <= 0 || level >= Math.min(maxLevel, HARD_LEVEL_CAP)) return 0;
-        xp = Math.min(1_000_000_000_000L, xp + amount);
+    public int addXp(long amount, int baseXp, double growth, int maxLevel) {
+        int cap = Math.max(1, Math.min(maxLevel, HARD_LEVEL_CAP));
+        if (amount <= 0 || level >= cap) return 0;
+
+        // Saturating addition prevents a malicious or corrupted large XP value from wrapping negative.
+        xp = amount >= XP_CAP - xp ? XP_CAP : xp + amount;
         int gained = 0;
-        int cap = Math.min(maxLevel, HARD_LEVEL_CAP);
-        while (level < cap && xp >= xpToNextLevel(baseXp)) {
-            xp -= xpToNextLevel(baseXp);
+        while (level < cap) {
+            long required = xpToNextLevel(baseXp, growth);
+            if (xp < required) break;
+            xp -= required;
             level++;
             unspentPoints = Math.min(10000, unspentPoints + 1);
             gained++;
@@ -51,7 +56,7 @@ public final class PlayerProgression {
 
     public void load(CompoundNBT tag) {
         level = Math.max(0, Math.min(HARD_LEVEL_CAP, tag.getInt("Level")));
-        xp = Math.max(0L, Math.min(1_000_000_000_000L, tag.getLong("Xp")));
+        xp = Math.max(0L, Math.min(XP_CAP, tag.getLong("Xp")));
         unspentPoints = Math.max(0, Math.min(10000, tag.getInt("Points")));
     }
 
