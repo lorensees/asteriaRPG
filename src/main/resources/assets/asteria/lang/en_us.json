@@ -21,5 +21,9 @@
   "rarity.asteria.epic": "Epic",
   "rarity.asteria.legendary": "Legendary",
   "rarity.asteria.mythic": "Mythic",
-  "screen.asteria.sword_mastery": "Sword mastery: %s"
+  "screen.asteria.sword_mastery": "Sword mastery: %s",
+  "item.asteria.great_scythe": "Grand Scythe",
+  "item.asteria.greatsword": "Greatsword",
+  "item.asteria.great_axe": "Greataxe",
+  "item.asteria.katana": "Katana"
 }

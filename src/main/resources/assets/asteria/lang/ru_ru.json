@@ -21,5 +21,9 @@
   "rarity.asteria.epic": "Эпическая",
   "rarity.asteria.legendary": "Легендарная",
   "rarity.asteria.mythic": "Мифическая",
-  "screen.asteria.sword_mastery": "Sword mastery: %s"
+  "screen.asteria.sword_mastery": "Sword mastery: %s",
+  "item.asteria.great_scythe": "Большая коса",
+  "item.asteria.greatsword": "Двуручный меч",
+  "item.asteria.great_axe": "Большой боевой топор",
+  "item.asteria.katana": "Катана"
 }
