@@ -4,6 +4,7 @@ import com.asteria.config.AsteriaConfig;
 import com.asteria.network.AsteriaNetwork;
 import com.asteria.progression.PlayerProgression;
 import com.asteria.progression.ProgressionAttributes;
+import com.asteria.progression.KillExperience;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -29,11 +30,8 @@ public final class ProgressionEvents {
         ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
         boolean bossKill = victim.getMaxHealth() >= 100.0F;
-        long baseReward = Math.max(1L, (long) (victim.getMaxHealth() / 2.0F));
-        long reward = bossKill
-                ? Math.min(AsteriaConfig.BOSS_XP_CAP.get(),
-                        baseReward * (long) AsteriaConfig.BOSS_XP_MULTIPLIER.get())
-                : Math.min(50L, baseReward);
+        long reward = KillExperience.calculate(victim.getMaxHealth(), bossKill,
+                AsteriaConfig.BOSS_XP_MULTIPLIER.get(), AsteriaConfig.BOSS_XP_CAP.get());
         int levelsGained = progression.addXp(reward, AsteriaConfig.BASE_XP.get(),
                 AsteriaConfig.XP_GROWTH.get(), AsteriaConfig.MAX_LEVEL.get());
         progression.store(player);
