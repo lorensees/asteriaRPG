@@ -1,0 +1,13 @@
+{
+  "key.categories.asteria": "ASTERIA",
+  "key.asteria.open_menu": "Открыть меню RPG",
+  "screen.asteria.title": "ASTERIA — персонаж",
+  "screen.asteria.level": "Уровень: %s",
+  "screen.asteria.points": "Свободные очки: %s",
+  "screen.asteria.xp": "Опыт: %s / %s",
+  "screen.asteria.max_level": "Достигнут максимальный уровень",
+  "screen.asteria.strength": "Сила",
+  "screen.asteria.vitality": "Живучесть",
+  "screen.asteria.dexterity": "Ловкость",
+  "screen.asteria.endurance": "Выносливость"
+}

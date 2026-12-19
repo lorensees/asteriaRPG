@@ -1,6 +1,13 @@
 {
-  "itemGroup.asteria": "ASTERIA",
-  "asteria.gui.level": "Level",
-  "asteria.gui.xp": "Experience",
-  "asteria.gui.points": "Attribute points"
+  "key.categories.asteria": "ASTERIA",
+  "key.asteria.open_menu": "Open RPG menu",
+  "screen.asteria.title": "ASTERIA - Character",
+  "screen.asteria.level": "Level: %s",
+  "screen.asteria.points": "Unspent points: %s",
+  "screen.asteria.xp": "XP: %s / %s",
+  "screen.asteria.max_level": "Maximum level reached",
+  "screen.asteria.strength": "Strength",
+  "screen.asteria.vitality": "Vitality",
+  "screen.asteria.dexterity": "Dexterity",
+  "screen.asteria.endurance": "Endurance"
 }

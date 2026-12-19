@@ -1,9 +1,11 @@
 package com.asteria.events;
 
 import com.asteria.config.AsteriaConfig;
+import com.asteria.network.AsteriaNetwork;
 import com.asteria.progression.PlayerProgression;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -18,13 +20,15 @@ public final class ProgressionEvents {
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntityLiving();
         if (victim.world.isRemote || victim instanceof PlayerEntity
-                || !(event.getSource().getTrueSource() instanceof PlayerEntity)) return;
-        PlayerEntity player = (PlayerEntity) event.getSource().getTrueSource();
+                || !(event.getSource().getTrueSource() instanceof ServerPlayerEntity)) return;
+
+        ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
         long reward = Math.max(1L, Math.min(50L, (long) (victim.getMaxHealth() / 2.0F)));
         progression.addXp(reward, AsteriaConfig.BASE_XP.get(),
                 AsteriaConfig.XP_GROWTH.get(), AsteriaConfig.MAX_LEVEL.get());
         progression.store(player);
+        AsteriaNetwork.sync(player);
     }
 
     @SubscribeEvent
@@ -33,12 +37,16 @@ public final class ProgressionEvents {
         if (event.getSource().getTrueSource() instanceof PlayerEntity) {
             PlayerEntity attacker = (PlayerEntity) event.getSource().getTrueSource();
             int strength = PlayerProgression.get(attacker).getStrength();
-            if (strength > 0) event.setAmount(event.getAmount() * (1.0F + Math.min(0.50F, strength * 0.01F)));
+            if (strength > 0) {
+                event.setAmount(event.getAmount() * (1.0F + Math.min(0.50F, strength * 0.01F)));
+            }
         }
         if (event.getEntityLiving() instanceof PlayerEntity) {
             PlayerEntity defender = (PlayerEntity) event.getEntityLiving();
             int endurance = PlayerProgression.get(defender).getEndurance();
-            if (endurance > 0) event.setAmount(event.getAmount() * (1.0F - Math.min(0.25F, endurance * 0.005F)));
+            if (endurance > 0) {
+                event.setAmount(event.getAmount() * (1.0F - Math.min(0.25F, endurance * 0.005F)));
+            }
         }
     }
 
@@ -47,5 +55,26 @@ public final class ProgressionEvents {
         if (event.getPlayer().world.isRemote) return;
         PlayerProgression oldData = PlayerProgression.get(event.getOriginal());
         oldData.store(event.getPlayer());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        syncIfServerPlayer(event.getPlayer());
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        syncIfServerPlayer(event.getPlayer());
+    }
+
+    @SubscribeEvent
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        syncIfServerPlayer(event.getPlayer());
+    }
+
+    private static void syncIfServerPlayer(PlayerEntity player) {
+        if (player instanceof ServerPlayerEntity) {
+            AsteriaNetwork.sync((ServerPlayerEntity) player);
+        }
     }
 }
