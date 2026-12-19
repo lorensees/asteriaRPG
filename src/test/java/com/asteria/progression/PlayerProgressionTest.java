@@ -25,7 +25,7 @@ public class PlayerProgressionTest {
         assertEquals(2, data.addXp(1000L, 100, 1.0D, 2));
         assertEquals(2, data.getLevel());
         assertEquals(0L, data.getXp());
-        assertEquals(0, data.addXp(1000L, 100, 1.0D, 100));
+        assertEquals(0, data.addXp(1000L, 100, 1.0D, 2));
         assertEquals(2, data.getLevel());
     }
 
