@@ -18,5 +18,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '6.8.3'
+      # ForgeGradle's generated MCP artifacts are not safe to reuse after a failed mapping extraction.
+      - name: Clear generated ForgeGradle artifacts
+        run: rm -rf ~/.gradle/caches/forge_gradle
       - name: Build Forge mod
-        run: gradle --no-daemon --refresh-dependencies build
+        run: gradle --no-daemon --refresh-dependencies --stacktrace --info build
