@@ -28,7 +28,10 @@ public final class PlayerProgression {
 
     public long xpToNextLevel(int baseXp, double growth) {
         if (level >= HARD_LEVEL_CAP) return Long.MAX_VALUE;
-        double required = Math.max(1.0D, baseXp * Math.pow(Math.max(1.0D, growth), level));
+        // Keep the public API safe even when called with values outside the config spec.
+        double safeGrowth = (Double.isNaN(growth) || Double.isInfinite(growth))
+                ? 1.0D : Math.max(1.0D, growth);
+        double required = Math.max(1.0D, Math.max(1, baseXp) * Math.pow(safeGrowth, level));
         return (long) Math.min(required, 1_000_000_000L);
     }
 

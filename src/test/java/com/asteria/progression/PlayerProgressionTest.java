@@ -109,6 +109,26 @@ public class PlayerProgressionTest {
     }
 
     @Test
+    public void xpRequirementRemainsValidForInvalidGrowthInputs() {
+        PlayerProgression data = new PlayerProgression();
+
+        assertEquals(1L, data.xpToNextLevel(0, 0.0D));
+        assertEquals(100L, data.xpToNextLevel(100, Double.NaN));
+        assertEquals(100L, data.xpToNextLevel(100, Double.POSITIVE_INFINITY));
+    }
+
+    @Test
+    public void xpRequirementIsBoundedAtHighLevels() {
+        PlayerProgression data = new PlayerProgression();
+        CompoundNBT tag = new CompoundNBT();
+        tag.putInt("Level", 999);
+        data.load(tag);
+
+        assertEquals(1_000_000_000L, data.xpToNextLevel(1000000, 5.0D));
+        assertEquals(Long.MAX_VALUE, data.xpToNextLevel(100, 1.0D));
+    }
+
+    @Test
     public void nonPositiveXpDoesNotChangeProgression() {
         PlayerProgression data = new PlayerProgression();
 
