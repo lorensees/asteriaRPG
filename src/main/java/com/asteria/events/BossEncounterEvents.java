@@ -8,7 +8,7 @@ import net.minecraft.world.server.ServerBossInfo;
 import net.minecraft.world.BossInfo;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -35,7 +35,7 @@ public final class BossEncounterEvents {
     private BossEncounterEvents() {}
 
     @SubscribeEvent
-    public static void onBossHurt(LivingHurtEvent event) {
+    public static void onBossDamage(LivingDamageEvent event) {
         LivingEntity boss = event.getEntityLiving();
         if (boss.world.isRemote || boss.getMaxHealth() < BOSS_HEALTH_THRESHOLD
                 || event.getAmount() <= 0.0F) return;
