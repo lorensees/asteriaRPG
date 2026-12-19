@@ -125,6 +125,8 @@ public class PlayerProgressionTest {
         data.load(tag);
 
         assertEquals(1_000_000_000L, data.xpToNextLevel(1000000, 5.0D));
+        tag.putInt("Level", 1000);
+        data.load(tag);
         assertEquals(Long.MAX_VALUE, data.xpToNextLevel(100, 1.0D));
     }
 
