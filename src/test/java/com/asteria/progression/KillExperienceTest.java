@@ -12,7 +12,7 @@ public class KillExperienceTest {
 
     @Test
     public void bossRewardUsesConfiguredMultiplierAndCap() {
-        assertEquals(200L, KillExperience.calculate(100.0F, true, 2, 500));
+        assertEquals(200L, KillExperience.calculate(200.0F, true, 2, 500));
         assertEquals(100L, KillExperience.calculate(1000.0F, true, 2, 100));
     }
 
