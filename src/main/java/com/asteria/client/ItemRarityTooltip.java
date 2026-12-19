@@ -19,9 +19,9 @@ public final class ItemRarityTooltip {
         ItemRarity rarity = ItemRarityData.get(event.getItemStack());
         if (rarity == ItemRarity.COMMON) return;
         event.getToolTip().add(1, new StringTextComponent("")
-                .append(new TranslationTextComponent("rarity.asteria.label"))
-                .appendString(": ")
-                .append(new TranslationTextComponent("rarity.asteria." + rarity.getKey())
+                .appendSibling(new TranslationTextComponent("rarity.asteria.label"))
+                .appendText(": ")
+                .appendSibling(new TranslationTextComponent("rarity.asteria." + rarity.getKey())
                         .mergeStyle(rarity.getColor())));
     }
 }
