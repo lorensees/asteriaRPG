@@ -50,7 +50,8 @@ public final class ProgressionEvents {
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntityLiving().world.isRemote) return;
-        if (event.getSource().getTrueSource() instanceof ServerPlayerEntity) {
+        if (event.getAmount() > 0.0F && event.getSource().getTrueSource() instanceof ServerPlayerEntity
+                && event.getSource().getTrueSource() != event.getEntityLiving()) {
             ServerPlayerEntity attacker = (ServerPlayerEntity) event.getSource().getTrueSource();
             int strength = PlayerProgression.get(attacker).getStrength();
             float damageMultiplier = 1.0F + Math.min(0.50F, strength * 0.01F);
