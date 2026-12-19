@@ -1,4 +1,10 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": { "layer0": "asteria:item/greatsword" }
+  "textures": { "particle": "minecraft:item/netherite_sword", "metal": "minecraft:block/iron_block", "grip": "minecraft:block/dark_oak_planks" },
+  "elements": [
+    { "from":[7,0,7],"to":[9,7,9],"faces":{"north":{"texture":"#grip"},"south":{"texture":"#grip"},"east":{"texture":"#grip"},"west":{"texture":"#grip"},"up":{"texture":"#grip"},"down":{"texture":"#grip"}} },
+    { "from":[4,6,7],"to":[12,8,9],"faces":{"north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"}} },
+    { "from":[6,8,6],"to":[10,16,10],"faces":{"north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"}} },
+    { "from":[7,8,5],"to":[9,16,11],"faces":{"north":{"texture":"#metal"},"south":{"texture":"#metal"},"east":{"texture":"#metal"},"west":{"texture":"#metal"},"up":{"texture":"#metal"},"down":{"texture":"#metal"}} }
+  ],
+  "display":{"thirdperson_righthand":{"rotation":[0,-90,55],"translation":[0,2.5,0.5],"scale":[1.35,1.35,1.35]},"thirdperson_lefthand":{"rotation":[0,90,-55],"translation":[0,2.5,0.5],"scale":[1.35,1.35,1.35]},"firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[1.55,1.55,1.55]},"firstperson_lefthand":{"rotation":[0,90,-25],"translation":[1.13,3.2,1.13],"scale":[1.55,1.55,1.55]},"gui":{"rotation":[25,135,0],"scale":[1.1,1.1,1.1]}}
 }
