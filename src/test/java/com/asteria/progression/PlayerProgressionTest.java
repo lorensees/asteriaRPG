@@ -66,6 +66,36 @@ public class PlayerProgressionTest {
     }
 
     @Test
+    public void cappedLevelCannotRetainXpAfterLoadingNbt() {
+        PlayerProgression data = new PlayerProgression();
+        CompoundNBT tag = new CompoundNBT();
+        tag.putInt("Level", 1000);
+        tag.putLong("Xp", 999999L);
+
+        data.load(tag);
+
+        assertEquals(1000, data.getLevel());
+        assertEquals(0L, data.getXp());
+        assertEquals(0, data.addXp(500L, 100, 1.1D, 1000));
+        assertEquals(0L, data.getXp());
+    }
+
+    @Test
+    public void saveAndLoadPreserveValidProgression() {
+        PlayerProgression original = new PlayerProgression();
+        original.addXp(250L, 100, 1.0D, 100);
+        original.upgradeAttribute(PlayerProgression.Attribute.DEXTERITY);
+
+        PlayerProgression restored = new PlayerProgression();
+        restored.load(original.save());
+
+        assertEquals(original.getLevel(), restored.getLevel());
+        assertEquals(original.getXp(), restored.getXp());
+        assertEquals(original.getUnspentPoints(), restored.getUnspentPoints());
+        assertEquals(original.getDexterity(), restored.getDexterity());
+    }
+
+    @Test
     public void nonPositiveXpDoesNotChangeProgression() {
         PlayerProgression data = new PlayerProgression();
 

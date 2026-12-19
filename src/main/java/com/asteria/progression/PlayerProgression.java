@@ -100,6 +100,8 @@ public final class PlayerProgression {
         vitality = Math.max(0, Math.min(ATTRIBUTE_CAP, tag.getInt("Vitality")));
         dexterity = Math.max(0, Math.min(ATTRIBUTE_CAP, tag.getInt("Dexterity")));
         endurance = Math.max(0, Math.min(ATTRIBUTE_CAP, tag.getInt("Endurance")));
+        // A capped character cannot retain spendable XP that could be replayed after reload.
+        if (level >= HARD_LEVEL_CAP) xp = 0L;
     }
 
     public static PlayerProgression get(PlayerEntity player) {

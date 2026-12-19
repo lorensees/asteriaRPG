@@ -17,7 +17,8 @@ public final class ProgressionEvents {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntityLiving();
-        if (victim.world.isRemote || !(event.getSource().getTrueSource() instanceof PlayerEntity)) return;
+        if (victim.world.isRemote || victim instanceof PlayerEntity
+                || !(event.getSource().getTrueSource() instanceof PlayerEntity)) return;
         PlayerEntity player = (PlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
         long reward = Math.max(1L, Math.min(50L, (long) (victim.getMaxHealth() / 2.0F)));
