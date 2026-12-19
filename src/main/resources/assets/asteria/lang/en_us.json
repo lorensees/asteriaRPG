@@ -11,5 +11,7 @@
   "screen.asteria.dexterity": "Dexterity",
   "screen.asteria.endurance": "Endurance",
   "item.asteria.vital_relic": "Vital Relic",
-  "item.asteria.swift_relic": "Swift Relic"
+  "item.asteria.swift_relic": "Swift Relic",
+  "block.asteria.relic_altar": "Relic Altar",
+  "message.asteria.relic_applied": "Relic successfully infused!"
 }
