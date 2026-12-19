@@ -28,11 +28,13 @@ public final class ProgressionEvents {
 
         ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
-        long reward = Math.max(1L, Math.min(50L, (long) (victim.getMaxHealth() / 2.0F)));
+        boolean bossKill = victim.getMaxHealth() >= 100.0F;
+        long reward = Math.max(1L, Math.min(bossKill ? 100L : 50L,
+                (long) (victim.getMaxHealth() / 2.0F) * (bossKill ? 2L : 1L)));
         int levelsGained = progression.addXp(reward, AsteriaConfig.BASE_XP.get(),
                 AsteriaConfig.XP_GROWTH.get(), AsteriaConfig.MAX_LEVEL.get());
         progression.store(player);
-        player.sendStatusMessage(new StringTextComponent("+" + reward + " XP")
+        player.sendStatusMessage(new StringTextComponent("+" + reward + " XP" + (bossKill ? " (Boss)" : ""))
                 .mergeStyle(TextFormatting.GREEN), true);
         if (levelsGained > 0) {
             player.sendStatusMessage(new StringTextComponent("Новый уровень: " + progression.getLevel())
