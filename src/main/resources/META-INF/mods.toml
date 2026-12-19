@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="asteria"
+version="${file.jarVersion}"
+displayName="ASTERIA"
+authors="Asteria Team"
+description='''
+A lightweight, extensible RPG progression mod for Minecraft 1.16.5.
+'''
+
+[[dependencies.asteria]]
+modId="forge"
+mandatory=true
+versionRange="[36.2.39,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.asteria]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+ordering="NONE"
+side="BOTH"
