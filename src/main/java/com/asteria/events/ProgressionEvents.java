@@ -5,7 +5,7 @@ import com.asteria.network.AsteriaNetwork;
 import com.asteria.progression.BossRules;
 import com.asteria.progression.PlayerProgression;
 import com.asteria.progression.ProgressionAttributes;
-import com.asteria.progression.KillExperience;
+import com.asteria.progression.KillExperience;\nimport com.asteria.progression.SwordMastery;\nimport net.minecraft.item.SwordItem;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -48,12 +48,27 @@ public final class ProgressionEvents {
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntityLiving().world.isRemote) return;
-        if (event.getSource().getTrueSource() instanceof PlayerEntity) {
-            PlayerEntity attacker = (PlayerEntity) event.getSource().getTrueSource();
+        if (event.getSource().getTrueSource() instanceof ServerPlayerEntity) {
+            ServerPlayerEntity attacker = (ServerPlayerEntity) event.getSource().getTrueSource();
             int strength = PlayerProgression.get(attacker).getStrength();
-            if (strength > 0) {
-                event.setAmount(event.getAmount() * (1.0F + Math.min(0.50F, strength * 0.01F)));
+            float damageMultiplier = 1.0F + Math.min(0.50F, strength * 0.01F);
+            if (attacker.getHeldItemMainhand().getItem() instanceof SwordItem) {
+                SwordMastery mastery = SwordMastery.get(attacker);
+                damageMultiplier *= mastery.damageMultiplier();
+                long now = attacker.world.getGameTime();
+                long lastAward = attacker.getPersistentData().getLong("AsteriaSwordMasteryLastHit");
+                // One mastery point per ten ticks prevents rapid-hit and multi-target farming.
+                if (now - lastAward >= 10L || !attacker.getPersistentData().contains("AsteriaSwordMasteryLastHit")) {
+                    int gained = mastery.awardHit();
+                    mastery.store(attacker);
+                    attacker.getPersistentData().putLong("AsteriaSwordMasteryLastHit", now);
+                    if (gained > 0) {
+                        attacker.sendStatusMessage(new StringTextComponent("Мастерство меча: " + mastery.getLevel())
+                                .mergeStyle(TextFormatting.GOLD), true);
+                    }
+                }
             }
+            if (damageMultiplier > 1.0F) event.setAmount(event.getAmount() * damageMultiplier);
         }
         if (event.getEntityLiving() instanceof PlayerEntity) {
             PlayerEntity defender = (PlayerEntity) event.getEntityLiving();
