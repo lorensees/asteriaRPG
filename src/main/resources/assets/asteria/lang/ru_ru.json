@@ -9,5 +9,7 @@
   "screen.asteria.strength": "Сила",
   "screen.asteria.vitality": "Живучесть",
   "screen.asteria.dexterity": "Ловкость",
-  "screen.asteria.endurance": "Выносливость"
+  "screen.asteria.endurance": "Выносливость",
+  "item.asteria.vital_relic": "Реликвия жизненной силы",
+  "item.asteria.swift_relic": "Реликвия стремительности"
 }

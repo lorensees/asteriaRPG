@@ -9,5 +9,7 @@
   "screen.asteria.strength": "Strength",
   "screen.asteria.vitality": "Vitality",
   "screen.asteria.dexterity": "Dexterity",
-  "screen.asteria.endurance": "Endurance"
+  "screen.asteria.endurance": "Endurance",
+  "item.asteria.vital_relic": "Vital Relic",
+  "item.asteria.swift_relic": "Swift Relic"
 }
