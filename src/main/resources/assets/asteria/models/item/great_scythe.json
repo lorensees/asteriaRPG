@@ -1,4 +1,4 @@
 {
   "parent": "minecraft:item/handheld",
-  "textures": { "layer0": "minecraft:item/netherite_hoe" }
+  "textures": { "layer0": "asteria:item/great_scythe" }
 }
