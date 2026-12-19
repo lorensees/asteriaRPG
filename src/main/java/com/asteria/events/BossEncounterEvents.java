@@ -52,7 +52,8 @@ public final class BossEncounterEvents {
 
         float max = Math.max(1.0F, boss.getMaxHealth());
         encounter.bar.setName(boss.getDisplayName());
-        encounter.bar.setPercent(Math.max(0.0F, Math.min(1.0F, boss.getHealth() / max)));
+        float predictedHealth = Math.max(0.0F, boss.getHealth() - event.getAmount());
+        encounter.bar.setPercent(Math.max(0.0F, Math.min(1.0F, predictedHealth / max)));
 
         AxisAlignedBB area = boss.getBoundingBox().grow(TRACK_RADIUS);
         for (net.minecraft.entity.player.PlayerEntity player : boss.world.getPlayers()) {
