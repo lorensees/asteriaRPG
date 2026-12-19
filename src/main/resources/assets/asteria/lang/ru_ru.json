@@ -13,5 +13,12 @@
   "item.asteria.vital_relic": "Реликвия жизненной силы",
   "item.asteria.swift_relic": "Реликвия стремительности",
   "block.asteria.relic_altar": "Алтарь реликвий",
-  "message.asteria.relic_applied": "Реликвия успешно наложена!"
+  "message.asteria.relic_applied": "Реликвия успешно наложена!",
+  "rarity.asteria.label": "Редкость",
+  "rarity.asteria.common": "Обычная",
+  "rarity.asteria.uncommon": "Необычная",
+  "rarity.asteria.rare": "Редкая",
+  "rarity.asteria.epic": "Эпическая",
+  "rarity.asteria.legendary": "Легендарная",
+  "rarity.asteria.mythic": "Мифическая"
 }

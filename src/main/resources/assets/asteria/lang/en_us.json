@@ -13,5 +13,12 @@
   "item.asteria.vital_relic": "Vital Relic",
   "item.asteria.swift_relic": "Swift Relic",
   "block.asteria.relic_altar": "Relic Altar",
-  "message.asteria.relic_applied": "Relic successfully infused!"
+  "message.asteria.relic_applied": "Relic successfully infused!",
+  "rarity.asteria.label": "Rarity",
+  "rarity.asteria.common": "Common",
+  "rarity.asteria.uncommon": "Uncommon",
+  "rarity.asteria.rare": "Rare",
+  "rarity.asteria.epic": "Epic",
+  "rarity.asteria.legendary": "Legendary",
+  "rarity.asteria.mythic": "Mythic"
 }
