@@ -20,7 +20,7 @@ public final class ItemRarityTooltip {
         if (rarity == ItemRarity.COMMON) return;
         event.getToolTip().add(1, new StringTextComponent("")
                 .appendSibling(new TranslationTextComponent("rarity.asteria.label"))
-                .appendText(": ")
+                .appendString(": ")
                 .appendSibling(new TranslationTextComponent("rarity.asteria." + rarity.getKey())
                         .mergeStyle(rarity.getColor())));
     }
