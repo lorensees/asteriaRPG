@@ -3,9 +3,11 @@ package com.asteria.events;
 import com.asteria.config.AsteriaConfig;
 import com.asteria.network.AsteriaNetwork;
 import com.asteria.progression.PlayerProgression;
+import com.asteria.progression.ProgressionAttributes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -48,6 +50,12 @@ public final class ProgressionEvents {
                 event.setAmount(event.getAmount() * (1.0F - Math.min(0.25F, endurance * 0.005F)));
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.world.isRemote) return;
+        ProgressionAttributes.apply(event.player, PlayerProgression.get(event.player));
     }
 
     @SubscribeEvent
