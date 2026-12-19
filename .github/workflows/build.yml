@@ -24,4 +24,8 @@ jobs:
       - name: Build Forge mod with an isolated Gradle home
         env:
           GRADLE_USER_HOME: ${{ runner.temp }}/asteria-gradle-home
-        run: gradle --no-daemon --refresh-dependencies --stacktrace --info build
+        run: |
+          # ForgeGradle 4.1 writes the generated SRG-to-snapshot mapping directly
+          # into this directory without creating its parent on a clean Linux runner.
+          mkdir -p "$GRADLE_USER_HOME/caches/forge_gradle/minecraft_user_repo/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550"
+          gradle --no-daemon --refresh-dependencies --stacktrace --info build
