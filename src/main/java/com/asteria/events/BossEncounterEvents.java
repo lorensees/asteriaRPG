@@ -1,5 +1,7 @@
 package com.asteria.events;
 
+import com.asteria.config.AsteriaConfig;
+import com.asteria.progression.BossRules;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.text.StringTextComponent;
@@ -22,13 +24,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Lightweight boss encounter tracking. Bosses are currently identified by a
- * configurable-in-code health threshold; only server-side damage is recorded.
- */
+/** Server-side boss encounter tracking using the shared configurable health rule. */
 @Mod.EventBusSubscriber(modid = "asteria")
 public final class BossEncounterEvents {
-    private static final float BOSS_HEALTH_THRESHOLD = 100.0F;
     private static final double TRACK_RADIUS = 64.0D;
     private static final Map<UUID, Encounter> ENCOUNTERS = new ConcurrentHashMap<>();
 
@@ -37,7 +35,8 @@ public final class BossEncounterEvents {
     @SubscribeEvent
     public static void onBossDamage(LivingDamageEvent event) {
         LivingEntity boss = event.getEntityLiving();
-        if (boss.world.isRemote || boss.getMaxHealth() < BOSS_HEALTH_THRESHOLD
+        if (boss.world.isRemote
+                || !BossRules.isBoss(boss.getMaxHealth(), AsteriaConfig.BOSS_HEALTH_THRESHOLD.get())
                 || event.getAmount() <= 0.0F) return;
 
         Encounter encounter = ENCOUNTERS.computeIfAbsent(boss.getUniqueID(), id -> {

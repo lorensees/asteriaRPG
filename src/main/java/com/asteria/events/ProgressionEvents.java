@@ -2,6 +2,7 @@ package com.asteria.events;
 
 import com.asteria.config.AsteriaConfig;
 import com.asteria.network.AsteriaNetwork;
+import com.asteria.progression.BossRules;
 import com.asteria.progression.PlayerProgression;
 import com.asteria.progression.ProgressionAttributes;
 import com.asteria.progression.KillExperience;
@@ -29,7 +30,7 @@ public final class ProgressionEvents {
 
         ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getTrueSource();
         PlayerProgression progression = PlayerProgression.get(player);
-        boolean bossKill = victim.getMaxHealth() >= 100.0F;
+        boolean bossKill = BossRules.isBoss(victim.getMaxHealth(), AsteriaConfig.BOSS_HEALTH_THRESHOLD.get());
         long reward = KillExperience.calculate(victim.getMaxHealth(), bossKill,
                 AsteriaConfig.BOSS_XP_MULTIPLIER.get(), AsteriaConfig.BOSS_XP_CAP.get());
         int levelsGained = progression.addXp(reward, AsteriaConfig.BASE_XP.get(),

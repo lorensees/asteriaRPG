@@ -1,5 +1,7 @@
 package com.asteria.client;
 
+import com.asteria.config.AsteriaConfig;
+import com.asteria.progression.BossRules;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractGui;
@@ -27,10 +29,8 @@ public final class LivingHealthOverlay {
                 || !entity.isAlive() || entity.getHealth() <= 0.0F
                 || minecraft.player.getDistanceSq(entity) > MAX_DISTANCE_SQUARED) return;
 
-        // Avoid clutter: show ordinary mob plates only while the mob is attacking
-        // the local player or has just taken a hit.
-        if (entity.getMaxHealth() < 100.0F && entity.hurtTime <= 0
-                && entity.getRevengeTarget() != minecraft.player) return;
+        boolean boss = BossRules.isBoss(entity.getMaxHealth(), AsteriaConfig.BOSS_HEALTH_THRESHOLD.get());
+        if (!boss && entity.hurtTime <= 0 && entity.getRevengeTarget() != minecraft.player) return;
 
         MatrixStack matrix = event.getMatrixStack();
         matrix.push();
