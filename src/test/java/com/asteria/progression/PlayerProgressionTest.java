@@ -57,12 +57,25 @@ public class PlayerProgressionTest {
         data.load(tag);
 
         assertEquals(1000, data.getLevel());
-        assertEquals(1_000_000_000_000L, data.getXp());
+        assertEquals(0L, data.getXp());
         assertEquals(10000, data.getUnspentPoints());
         assertEquals(100, data.getStrength());
         assertEquals(0, data.getVitality());
         assertEquals(25, data.getDexterity());
         assertEquals(100, data.getEndurance());
+    }
+
+    @Test
+    public void xpIsClampedBelowTheLevelCap() {
+        PlayerProgression data = new PlayerProgression();
+        CompoundNBT tag = new CompoundNBT();
+        tag.putInt("Level", 999);
+        tag.putLong("Xp", Long.MAX_VALUE);
+
+        data.load(tag);
+
+        assertEquals(999, data.getLevel());
+        assertEquals(1_000_000_000_000L, data.getXp());
     }
 
     @Test
