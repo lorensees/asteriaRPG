@@ -1,0 +1,99 @@
+package com.asteria.events;
+
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.server.ServerBossInfo;
+import net.minecraft.world.BossInfo;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Lightweight boss encounter tracking. Bosses are currently identified by a
+ * configurable-in-code health threshold; only server-side damage is recorded.
+ */
+@Mod.EventBusSubscriber(modid = "asteria")
+public final class BossEncounterEvents {
+    private static final float BOSS_HEALTH_THRESHOLD = 100.0F;
+    private static final double TRACK_RADIUS = 64.0D;
+    private static final Map<UUID, Encounter> ENCOUNTERS = new ConcurrentHashMap<>();
+
+    private BossEncounterEvents() {}
+
+    @SubscribeEvent
+    public static void onBossHurt(LivingHurtEvent event) {
+        LivingEntity boss = event.getEntityLiving();
+        if (boss.world.isRemote || boss.getMaxHealth() < BOSS_HEALTH_THRESHOLD
+                || event.getAmount() <= 0.0F) return;
+
+        Encounter encounter = ENCOUNTERS.computeIfAbsent(boss.getUniqueID(), id -> {
+            ServerBossInfo bar = new ServerBossInfo(boss.getDisplayName(),
+                    BossInfo.Color.PURPLE, BossInfo.Overlay.PROGRESS);
+            bar.setVisible(true);
+            return new Encounter(bar);
+        });
+
+        if (event.getSource().getTrueSource() instanceof ServerPlayerEntity) {
+            ServerPlayerEntity attacker = (ServerPlayerEntity) event.getSource().getTrueSource();
+            encounter.damage.merge(attacker.getUniqueID(), (double) event.getAmount(), Double::sum);
+        }
+
+        float max = Math.max(1.0F, boss.getMaxHealth());
+        encounter.bar.setName(boss.getDisplayName());
+        encounter.bar.setPercent(Math.max(0.0F, Math.min(1.0F, boss.getHealth() / max)));
+
+        AxisAlignedBB area = boss.getBoundingBox().grow(TRACK_RADIUS);
+        for (net.minecraft.entity.player.PlayerEntity player : boss.world.getPlayers()) {
+            if (player instanceof ServerPlayerEntity && area.contains(player.getPositionVec())) {
+                encounter.bar.addPlayer((ServerPlayerEntity) player);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBossDeath(LivingDeathEvent event) {
+        LivingEntity boss = event.getEntityLiving();
+        if (boss.world.isRemote) return;
+        Encounter encounter = ENCOUNTERS.remove(boss.getUniqueID());
+        if (encounter == null) return;
+
+        double total = encounter.damage.values().stream().mapToDouble(Double::doubleValue).sum();
+        if (total > 0.0D) {
+            List<Map.Entry<UUID, Double>> ranking = new ArrayList<>(encounter.damage.entrySet());
+            ranking.sort(Comparator.comparingDouble((Map.Entry<UUID, Double> e) -> e.getValue()).reversed());
+            int limit = Math.min(5, ranking.size());
+            for (int i = 0; i < limit; i++) {
+                Map.Entry<UUID, Double> entry = ranking.get(i);
+                net.minecraft.entity.player.PlayerEntity player = boss.world.getPlayerByUuid(entry.getKey());
+                if (player instanceof ServerPlayerEntity) {
+                    int percent = (int) Math.round(entry.getValue() * 100.0D / total);
+                    player.sendMessage(new StringTextComponent("Урон по боссу: " + percent + "%")
+                            .mergeStyle(i == 0 ? TextFormatting.GOLD : TextFormatting.GRAY),
+                            player.getUniqueID());
+                }
+            }
+        }
+        for (ServerPlayerEntity player : new ArrayList<>(encounter.bar.getPlayers())) {
+            encounter.bar.removePlayer(player);
+        }
+        encounter.bar.setVisible(false);
+    }
+
+    private static final class Encounter {
+        private final ServerBossInfo bar;
+        private final Map<UUID, Double> damage = new HashMap<>();
+        private Encounter(ServerBossInfo bar) { this.bar = bar; }
+    }
+}
