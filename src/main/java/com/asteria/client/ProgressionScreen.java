@@ -10,7 +10,7 @@ import com.mojang.blaze3d.matrix.MatrixStack;
 
 public final class ProgressionScreen extends Screen {
     private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 224;
+    private static final int PANEL_HEIGHT = 250;
     private final Button[] upgradeButtons = new Button[4];
     private int panelLeft;
     private int panelTop;
@@ -33,7 +33,7 @@ public final class ProgressionScreen extends Screen {
                     AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
         }
 
-        addButton(new Button(panelLeft + 110, panelTop + 195, 80, 20,
+        addButton(new Button(panelLeft + 110, panelTop + 221, 80, 20,
                 new TranslationTextComponent("gui.done"), button -> onClose()));
         refreshButtons();
     }
@@ -91,6 +91,13 @@ public final class ProgressionScreen extends Screen {
             }
         }
 
+        long masteryRequired = ClientProgressionState.getSwordMasteryXpToNext();
+        String masteryText = masteryRequired == Long.MAX_VALUE
+                ? "Sword mastery " + ClientProgressionState.getSwordMasteryLevel() + " (MAX)"
+                : "Sword mastery " + ClientProgressionState.getSwordMasteryLevel() + " — "
+                        + ClientProgressionState.getSwordMasteryXp() + "/" + masteryRequired;
+        font.drawString(matrixStack, masteryText, left + 18, top + 92, 0xFFB9A5E8);
+
         String[] keys = {
                 "screen.asteria.strength",
                 "screen.asteria.vitality",
@@ -98,7 +105,7 @@ public final class ProgressionScreen extends Screen {
                 "screen.asteria.endurance"
         };
         for (int i = 0; i < keys.length; i++) {
-            int rowTop = top + 91 + i * 25;
+            int rowTop = top + 108 + i * 25;
             fill(matrixStack, left + 12, rowTop, right - 12, rowTop + 22,
                     (i % 2 == 0) ? 0x663B3442 : 0x66302934);
             font.drawString(matrixStack, new TranslationTextComponent(keys[i]).getString(),

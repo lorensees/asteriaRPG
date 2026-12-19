@@ -17,9 +17,13 @@ public final class ProgressionSyncPacket {
     private final int vitality;
     private final int dexterity;
     private final int endurance;
+    private final int swordMasteryLevel;
+    private final long swordMasteryXp;
+    private final long swordMasteryXpToNext;
 
     public ProgressionSyncPacket(int level, long xp, long xpToNext, int points,
-                                 int strength, int vitality, int dexterity, int endurance) {
+                                 int strength, int vitality, int dexterity, int endurance,
+                                 int swordMasteryLevel, long swordMasteryXp, long swordMasteryXpToNext) {
         this.level = level;
         this.xp = xp;
         this.xpToNext = xpToNext;
@@ -28,6 +32,9 @@ public final class ProgressionSyncPacket {
         this.vitality = vitality;
         this.dexterity = dexterity;
         this.endurance = endurance;
+        this.swordMasteryLevel = swordMasteryLevel;
+        this.swordMasteryXp = swordMasteryXp;
+        this.swordMasteryXpToNext = swordMasteryXpToNext;
     }
 
     public static void encode(ProgressionSyncPacket packet, PacketBuffer buffer) {
@@ -39,12 +46,16 @@ public final class ProgressionSyncPacket {
         buffer.writeVarInt(packet.vitality);
         buffer.writeVarInt(packet.dexterity);
         buffer.writeVarInt(packet.endurance);
+        buffer.writeVarInt(packet.swordMasteryLevel);
+        buffer.writeVarLong(packet.swordMasteryXp);
+        buffer.writeVarLong(packet.swordMasteryXpToNext);
     }
 
     public static ProgressionSyncPacket decode(PacketBuffer buffer) {
         return new ProgressionSyncPacket(
                 buffer.readVarInt(), buffer.readVarLong(), buffer.readVarLong(), buffer.readVarInt(),
-                buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt()
+                buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                buffer.readVarInt(), buffer.readVarLong(), buffer.readVarLong()
         );
     }
 
@@ -52,7 +63,8 @@ public final class ProgressionSyncPacket {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                 ClientProgressionState.update(packet.level, packet.xp, packet.xpToNext, packet.points,
-                        packet.strength, packet.vitality, packet.dexterity, packet.endurance)));
+                        packet.strength, packet.vitality, packet.dexterity, packet.endurance,
+                        packet.swordMasteryLevel, packet.swordMasteryXp, packet.swordMasteryXpToNext)));
         context.setPacketHandled(true);
     }
 }

@@ -65,6 +65,7 @@ public final class ProgressionEvents {
                     int gained = mastery.awardHit();
                     mastery.store(attacker);
                     attacker.getPersistentData().putLong("AsteriaSwordMasteryLastHit", now);
+                    AsteriaNetwork.sync(attacker);
                     if (gained > 0) {
                         attacker.sendStatusMessage(new StringTextComponent("Мастерство меча: " + mastery.getLevel())
                                 .mergeStyle(TextFormatting.GOLD), true);

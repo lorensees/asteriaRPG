@@ -20,5 +20,6 @@
   "rarity.asteria.rare": "Редкая",
   "rarity.asteria.epic": "Эпическая",
   "rarity.asteria.legendary": "Легендарная",
-  "rarity.asteria.mythic": "Мифическая"
+  "rarity.asteria.mythic": "Мифическая",
+  "screen.asteria.sword_mastery": "Sword mastery: %s"
 }

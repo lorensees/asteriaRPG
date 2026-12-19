@@ -3,6 +3,7 @@ package com.asteria.network;
 import com.asteria.ASTERIA;
 import com.asteria.config.AsteriaConfig;
 import com.asteria.progression.PlayerProgression;
+import com.asteria.progression.SwordMastery;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.network.NetworkRegistry;
@@ -42,7 +43,8 @@ public final class AsteriaNetwork {
         long required = data.xpToNextLevel(AsteriaConfig.BASE_XP.get(), AsteriaConfig.XP_GROWTH.get());
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ProgressionSyncPacket(
                 data.getLevel(), data.getXp(), required, data.getUnspentPoints(),
-                data.getStrength(), data.getVitality(), data.getDexterity(), data.getEndurance()
+                data.getStrength(), data.getVitality(), data.getDexterity(), data.getEndurance(),
+                SwordMastery.get(player).getLevel(), SwordMastery.get(player).getXp(), SwordMastery.get(player).xpToNext()
         ));
     }
 }

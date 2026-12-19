@@ -12,11 +12,15 @@ public final class ClientProgressionState {
     private static int vitality;
     private static int dexterity;
     private static int endurance;
+    private static int swordMasteryLevel;
+    private static long swordMasteryXp;
+    private static long swordMasteryXpToNext = Long.MAX_VALUE;
 
     private ClientProgressionState() {}
 
     public static void update(int newLevel, long newXp, long newXpToNext, int newPoints,
-                              int newStrength, int newVitality, int newDexterity, int newEndurance) {
+                              int newStrength, int newVitality, int newDexterity, int newEndurance,
+                              int newSwordMasteryLevel, long newSwordMasteryXp, long newSwordMasteryXpToNext) {
         level = clamp(newLevel, 0, 1000);
         xp = Math.max(0L, Math.min(1_000_000_000_000L, newXp));
         xpToNext = newXpToNext <= 0L ? Long.MAX_VALUE : newXpToNext;
@@ -25,6 +29,9 @@ public final class ClientProgressionState {
         vitality = clamp(newVitality, 0, 100);
         dexterity = clamp(newDexterity, 0, 100);
         endurance = clamp(newEndurance, 0, 100);
+        swordMasteryLevel = clamp(newSwordMasteryLevel, 0, 50);
+        swordMasteryXp = Math.max(0L, Math.min(1_000_000L, newSwordMasteryXp));
+        swordMasteryXpToNext = newSwordMasteryXpToNext <= 0L ? Long.MAX_VALUE : newSwordMasteryXpToNext;
 
         Screen current = Minecraft.getInstance().currentScreen;
         if (current instanceof ProgressionScreen) {
@@ -44,6 +51,9 @@ public final class ClientProgressionState {
     public static int getVitality() { return vitality; }
     public static int getDexterity() { return dexterity; }
     public static int getEndurance() { return endurance; }
+    public static int getSwordMasteryLevel() { return swordMasteryLevel; }
+    public static long getSwordMasteryXp() { return swordMasteryXp; }
+    public static long getSwordMasteryXpToNext() { return swordMasteryXpToNext; }
 
     public static int getAttribute(int id) {
         switch (id) {
