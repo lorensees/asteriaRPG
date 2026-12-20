@@ -7,6 +7,7 @@ import com.asteria.progression.PlayerProgression;
 import com.asteria.progression.ProgressionAttributes;
 import com.asteria.progression.KillExperience;
 import com.asteria.progression.SwordMastery;
+import com.asteria.progression.QuestProgress;
 import net.minecraft.item.SwordItem;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -112,6 +113,7 @@ public final class ProgressionEvents {
         if (event.getPlayer().world.isRemote) return;
         PlayerProgression oldData = PlayerProgression.get(event.getOriginal());
         oldData.store(event.getPlayer());
+        QuestProgress.copy(event.getOriginal(), event.getPlayer());
         ProgressionAttributes.apply(event.getPlayer(), oldData);
     }
 
@@ -135,6 +137,7 @@ public final class ProgressionEvents {
             ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
             ProgressionAttributes.apply(serverPlayer, PlayerProgression.get(serverPlayer));
             AsteriaNetwork.sync(serverPlayer);
+            AsteriaNetwork.syncQuests(serverPlayer);
         }
     }
 }
