@@ -27,8 +27,8 @@ ASTERIA is an experimental Minecraft Forge RPG mod for **Minecraft Java 1.16.5**
 1. Install Minecraft Java 1.16.5.
 2. Install Forge **36.2.39** for Minecraft 1.16.5.
 3. Start the Forge profile once, then close Minecraft.
-4. Download the `ASTERIA-Forge-1.16.5` artifact from the latest successful [Build ASTERIA workflow](https://github.com/lorensees/asteriaRPG/actions/workflows/build.yml).
-5. Open the artifact ZIP and place the mod `.jar` in `.minecraft/mods`.
+4. Download the `.jar` directly from the public [ASTERIA Releases page](https://github.com/lorensees/asteriaRPG/releases) — no GitHub account is required.
+5. Place the downloaded mod `.jar` in `.minecraft/mods`.
 6. Launch the Forge 1.16.5 profile.
 
 All ASTERIA textures and models are bundled inside the mod JAR; no separate resource-pack download is required.
@@ -58,7 +58,7 @@ Use Java 8 and Gradle 6.8.3, then run:
 gradle --no-daemon build
 ```
 
-The GitHub Actions workflow builds the Forge mod and uploads the resulting JAR as a downloadable artifact.
+The GitHub Actions workflow builds the Forge mod, stores a short-lived CI artifact, and publishes a public release download for main-branch builds.
 
 ## Development status
 
