@@ -16,7 +16,7 @@ png_sizes = {}
 def fail(path, message):
     errors.append(f"{path}: {message}")
 
-# Parse every JSON resource once.
+# Parse every JSON resource once, including pack metadata.\npack_meta = ROOT / "pack.mcmeta"\nif pack_meta.exists():\n    try:\n        meta = json.loads(pack_meta.read_text(encoding="utf-8"))\n        if meta.get("pack", {}).get("pack_format") != 6:\n            fail(pack_meta, "pack_format must be 6 for Minecraft 1.16.5")\n    except Exception as exc:\n        fail(pack_meta, f"invalid pack metadata ({exc})")\n\n# Parse every JSON resource once.
 for path in ROOT.rglob("*.json"):
     try:
         documents[path] = json.loads(path.read_text(encoding="utf-8"))
@@ -64,18 +64,14 @@ for path in ROOT.rglob("*.png"):
 def resource_path(namespace, kind, name, suffix):
     return ASSETS / namespace / kind / (name + suffix)
 
-def resolve_resource(value, default_kind):
+def resolve_texture(value):
     if not isinstance(value, str) or value.startswith("#"):
         return None
     if ":" in value:
         namespace, location = value.split(":", 1)
     else:
         namespace, location = "asteria", value
-    if "/" in location:
-        kind, name = location.split("/", 1)
-    else:
-        kind, name = default_kind, location
-    return resource_path(namespace, kind, name, ".json" if kind == "models" else ".png")
+    return ASSETS / namespace / "textures" / (location + ".png")
 
 # Check model parents, texture bindings, element bounds and face UVs.
 for path, doc in documents.items():
@@ -90,7 +86,7 @@ for path, doc in documents.items():
     textures = doc.get("textures", {})
     for key, value in textures.items():
         if isinstance(value, str) and not value.startswith("#"):
-            target = resolve_resource(value, "textures")
+            target = resolve_texture(value)
             if target is not None and not target.exists():
                 fail(path, f"texture '{key}' points to missing file {target}")
     for index, element in enumerate(doc.get("elements", [])):
