@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import com.asteria.network.UpgradeAttributePacket;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.AbstractGui;
 import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
@@ -32,8 +33,8 @@ public final class ProgressionScreen extends Screen {
     private static final int TAB_STATS = 6;
     private static final int TAB_ARSENAL = 7;
 
-    private final Button[] tabButtons = new Button[8];
-    private final Button[] upgradeButtons = new Button[4];
+    private final HubButton[] tabButtons = new HubButton[8];
+    private final HubButton[] upgradeButtons = new HubButton[4];
     private int panelLeft;
     private int panelTop;
     private float panelScale = 1.0F;
@@ -53,16 +54,16 @@ public final class ProgressionScreen extends Screen {
         String[] names = {"Главная", "Квесты", "Гайды", "Боссы", "Реликвии", "Ремесло", "Статистика", "Арсенал"};
         for (int i = 0; i < names.length; i++) {
             final int tab = i;
-            tabButtons[i] = addButton(new Button(sx(13), sy(48 + i * 31),
+            tabButtons[i] = addButton(new HubButton(sx(13), sy(48 + i * 31),
                     sw(112), sh(25), new StringTextComponent(names[i]), b -> selectTab(tab)));
         }
         for (int i = 0; i < upgradeButtons.length; i++) {
             final int attributeId = i;
-            upgradeButtons[i] = addButton(new Button(sx(410), sy(112 + i * 34),
+            upgradeButtons[i] = addButton(new HubButton(sx(410), sy(112 + i * 34),
                     sw(30), sh(20), new StringTextComponent("+"),
                     b -> AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
         }
-        addButton(new Button(sx(PANEL_WIDTH - 91), sy(PANEL_HEIGHT - 30),
+        addButton(new HubButton(sx(PANEL_WIDTH - 91), sy(PANEL_HEIGHT - 30),
                 sw(78), sh(20), new TranslationTextComponent("gui.done"), b -> onClose()));
         refreshButtons();
     }
@@ -79,7 +80,10 @@ public final class ProgressionScreen extends Screen {
 
     public void refreshButtons() {
         for (int i = 0; i < tabButtons.length; i++) {
-            if (tabButtons[i] != null) tabButtons[i].active = i != selectedTab;
+            if (tabButtons[i] != null) {
+                tabButtons[i].selected = i == selectedTab;
+                tabButtons[i].active = i != selectedTab;
+            }
         }
         for (int i = 0; i < upgradeButtons.length; i++) {
             if (upgradeButtons[i] != null) {
@@ -292,6 +296,34 @@ public final class ProgressionScreen extends Screen {
 
     private String displayXp(long value) {
         return value == Long.MAX_VALUE ? "MAX" : Long.toString(value);
+    }
+
+    /** Compact dark-and-gold button skin shared by every ASTERIA hub control. */
+    private static final class HubButton extends Button {
+        private boolean selected;
+
+        private HubButton(int x, int y, int width, int height,
+                          net.minecraft.util.text.ITextComponent message, IPressable action) {
+            super(x, y, width, height, message, action);
+        }
+
+        @Override
+        public void renderButton(MatrixStack matrix, int mouseX, int mouseY, float partialTicks) {
+            if (!visible) return;
+            boolean hovered = mouseX >= x && mouseY >= y
+                    && mouseX < x + width && mouseY < y + height;
+            int background = selected ? 0xFF463722 : !active ? 0xFF211E25
+                    : hovered ? 0xFF39313D : 0xFF2C2731;
+            int edge = selected ? 0xFFE2B96E : hovered ? 0xFFB88C4B : 0xFF62513A;
+            AbstractGui.fill(matrix, x, y, x + width, y + height, background);
+            AbstractGui.fill(matrix, x, y, x + width, y + 1, edge);
+            AbstractGui.fill(matrix, x, y + height - 1, x + width, y + height, edge);
+            AbstractGui.fill(matrix, x, y, x + 1, y + height, edge);
+            AbstractGui.fill(matrix, x + width - 1, y, x + width, y + height, edge);
+            int color = selected ? 0xFFFFD98A : active ? 0xFFE8E1D8 : 0xFF827B85;
+            AbstractGui.drawCenteredString(matrix, Minecraft.getInstance().fontRenderer,
+                    getMessage(), x + width / 2, y + (height - 8) / 2, color);
+        }
     }
 
     @Override
