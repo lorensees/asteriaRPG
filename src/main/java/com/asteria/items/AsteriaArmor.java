@@ -18,7 +18,7 @@ public final class AsteriaArmor {
 
     private static Item armor(EquipmentSlotType slot) {
         return new ArmorItem(AstralArmorMaterial.ASTRAL, slot,
-                new Item.Properties()maxStackSize(1));
+                new Item.Properties().maxStackSize(1));
     }
 
     @SubscribeEvent
