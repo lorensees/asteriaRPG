@@ -16,7 +16,17 @@ png_sizes = {}
 def fail(path, message):
     errors.append(f"{path}: {message}")
 
-# Parse every JSON resource once, including pack metadata.\npack_meta = ROOT / "pack.mcmeta"\nif pack_meta.exists():\n    try:\n        meta = json.loads(pack_meta.read_text(encoding="utf-8"))\n        if meta.get("pack", {}).get("pack_format") != 6:\n            fail(pack_meta, "pack_format must be 6 for Minecraft 1.16.5")\n    except Exception as exc:\n        fail(pack_meta, f"invalid pack metadata ({exc})")\n\n# Parse every JSON resource once.
+# Validate pack metadata as well as model and recipe JSON.
+pack_meta = ROOT / "pack.mcmeta"
+if pack_meta.exists():
+    try:
+        meta = json.loads(pack_meta.read_text(encoding="utf-8"))
+        if meta.get("pack", {}).get("pack_format") != 6:
+            fail(pack_meta, "pack_format must be 6 for Minecraft 1.16.5")
+    except Exception as exc:
+        fail(pack_meta, f"invalid pack metadata ({exc})")
+
+# Parse every JSON resource once.
 for path in ROOT.rglob("*.json"):
     try:
         documents[path] = json.loads(path.read_text(encoding="utf-8"))
