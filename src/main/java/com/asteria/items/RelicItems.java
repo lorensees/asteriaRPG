@@ -1,7 +1,6 @@
 package com.asteria.items;
 
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -10,7 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "asteria", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class RelicItems {
     public static final Item VITAL_RELIC = new Item(new Item.Properties()
-            .group(ItemGroup.MISC).maxStackSize(1));
+            maxStackSize(1));
     public static final Item SWIFT_RELIC = new Item(new Item.Properties()
             .group(ItemGroup.MISC).maxStackSize(1));
 
