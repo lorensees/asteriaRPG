@@ -16,11 +16,11 @@ public final class QuestProgress {
     public boolean isDefeatedBoss() { return defeatedBoss; }
     public boolean isInfusedGear() { return infusedGear; }
 
-    /** @return true only on the transition from incomplete to complete. */
+    /** @return true when the kill counter actually changes. */
     public boolean recordHostileKill() {
         if (hostileKills >= 10) return false;
         hostileKills++;
-        return hostileKills == 10;
+        return true;
     }
 
     public boolean recordCraft() {
