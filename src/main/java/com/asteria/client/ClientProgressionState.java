@@ -18,6 +18,7 @@ public final class ClientProgressionState {
     private static int questHostileKills;
     private static boolean questCraftedGear;
     private static boolean questDefeatedBoss;
+    private static boolean questInfusedGear;
 
     private ClientProgressionState() {}
 
@@ -42,10 +43,11 @@ public final class ClientProgressionState {
         }
     }
 
-    public static void updateQuests(int hostileKills, boolean craftedGear, boolean defeatedBoss) {
+    public static void updateQuests(int hostileKills, boolean craftedGear, boolean defeatedBoss, boolean infusedGear) {
         questHostileKills = clamp(hostileKills, 0, 10);
         questCraftedGear = craftedGear;
         questDefeatedBoss = defeatedBoss;
+        questInfusedGear = infusedGear;
         Screen current = Minecraft.getInstance().currentScreen;
         if (current instanceof ProgressionScreen) ((ProgressionScreen) current).refreshButtons();
     }
@@ -53,6 +55,7 @@ public final class ClientProgressionState {
     public static int getQuestHostileKills() { return questHostileKills; }
     public static boolean isQuestCraftedGear() { return questCraftedGear; }
     public static boolean isQuestDefeatedBoss() { return questDefeatedBoss; }
+    public static boolean isQuestInfusedGear() { return questInfusedGear; }
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
