@@ -9,10 +9,12 @@ public final class QuestProgress {
     private int hostileKills;
     private boolean craftedGear;
     private boolean defeatedBoss;
+    private boolean infusedGear;
 
     public int getHostileKills() { return hostileKills; }
     public boolean isCraftedGear() { return craftedGear; }
     public boolean isDefeatedBoss() { return defeatedBoss; }
+    public boolean isInfusedGear() { return infusedGear; }
 
     /** @return true only on the transition from incomplete to complete. */
     public boolean recordHostileKill() {
@@ -33,11 +35,18 @@ public final class QuestProgress {
         return true;
     }
 
+    public boolean recordInfusion() {
+        if (infusedGear) return false;
+        infusedGear = true;
+        return true;
+    }
+
     public CompoundNBT save() {
         CompoundNBT tag = new CompoundNBT();
         tag.putInt("HostileKills", hostileKills);
         tag.putBoolean("CraftedGear", craftedGear);
         tag.putBoolean("DefeatedBoss", defeatedBoss);
+        tag.putBoolean("InfusedGear", infusedGear);
         return tag;
     }
 
@@ -45,6 +54,7 @@ public final class QuestProgress {
         hostileKills = Math.max(0, Math.min(10, tag.getInt("HostileKills")));
         craftedGear = tag.getBoolean("CraftedGear");
         defeatedBoss = tag.getBoolean("DefeatedBoss");
+        infusedGear = tag.getBoolean("InfusedGear");
     }
 
     public static QuestProgress get(PlayerEntity player) {
