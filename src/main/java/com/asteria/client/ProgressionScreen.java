@@ -149,10 +149,12 @@ public final class ProgressionScreen extends Screen {
 
     private void renderQuests(MatrixStack m, int l, int t) {
         int x = l + 153;
-        line(m, x, t + 94, "ЖУРНАЛ КВЕСТОВ", 0xFFE9E2D8);
-        line(m, x, t + 116, "Здесь будут сюжетные задания, поручения и награды.", 0xFFBDB6C5);
-        line(m, x, t + 139, "Система квестов ещё не подключена.", 0xFFE2B96E);
-        line(m, x, t + 168, "Текущий этап: исследуй мир и развивай персонажа.", 0xFFBDB6C5);
+        line(m, x, t + 94, "ПУТЬ ИСКАТЕЛЯ", 0xFFE9E2D8);
+        line(m, x, t + 117, "I. Развивай персонажа и получай уровни.", 0xFFBDB6C5);
+        line(m, x, t + 139, "II. Создай оружие и астральную броню.", 0xFFBDB6C5);
+        line(m, x, t + 161, "III. Победи босса и добудь реликвию.", 0xFFBDB6C5);
+        line(m, x, t + 194, "Это сюжетные ориентиры; автоматический", 0xFFE2B96E);
+        line(m, x, t + 208, "трекер квестов пока не реализован.", 0xFFE2B96E);
     }
 
     private void renderGuide(MatrixStack m, int l, int t) {
@@ -168,12 +170,12 @@ public final class ProgressionScreen extends Screen {
 
     private void renderBosses(MatrixStack m, int l, int t) {
         int x = l + 153;
-        line(m, x, t + 94, "ПОИСК И ПРИЗЫВ", 0xFFE9E2D8);
-        line(m, x, t + 116, "Босс распознаётся по повышенному максимуму здоровья.", 0xFFBDB6C5);
-        line(m, x, t + 139, "Порог босса настраивается в конфигурации ASTERIA.", 0xFFBDB6C5);
-        line(m, x, t + 168, "Уникальные способы призыва и координаты боссов", 0xFFE2B96E);
-        line(m, x, t + 181, "появятся здесь после добавления самих боссов.", 0xFFE2B96E);
-        line(m, x, t + 211, "Пока не выдумываем места или рецепты призыва.", 0xFF8F8798);
+        line(m, x, t + 94, "БОССЫ ВАНИЛЬНОГО МИРА", 0xFFE9E2D8);
+        line(m, x, t + 116, "Иссушитель: 4 песка душ и 3 черепа.", 0xFFBDB6C5);
+        line(m, x, t + 134, "Дракон Края: активируй портал в Край.", 0xFFBDB6C5);
+        line(m, x, t + 164, "ASTERIA отмечает существ с 100+ HP.", 0xFFE2B96E);
+        line(m, x, t + 186, "Ударь босса — появится полоса здоровья.", 0xFFBDB6C5);
+        line(m, x, t + 204, "Лучший боец получает шанс 35% на реликвию.", 0xFFBDB6C5);
     }
 
     private void renderRelics(MatrixStack m, int l, int t) {
