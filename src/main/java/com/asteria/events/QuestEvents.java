@@ -32,11 +32,10 @@ public final class QuestEvents {
         QuestProgress quests = QuestProgress.get(player);
         boolean changed = false;
 
-        if (victim instanceof MonsterEntity && quests.recordHostileKill()) {
-            reward(player, 100, "Квест выполнен: Охотник на чудовищ");
-            changed = true;
-        } else if (victim instanceof MonsterEntity) {
-            quests.recordHostileKill();
+        if (victim instanceof MonsterEntity) {
+            if (quests.recordHostileKill()) {
+                reward(player, 100, "Квест выполнен: Охотник на чудовищ");
+            }
             changed = true;
         }
 
