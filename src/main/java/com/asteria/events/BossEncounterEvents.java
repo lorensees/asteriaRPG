@@ -1,6 +1,7 @@
 package com.asteria.events;
 
 import com.asteria.config.AsteriaConfig;
+import com.asteria.items.RelicItems;
 import com.asteria.progression.BossRules;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -9,6 +10,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.server.ServerBossInfo;
 import net.minecraft.world.BossInfo;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
@@ -84,6 +86,23 @@ public final class BossEncounterEvents {
                     player.sendMessage(new StringTextComponent("Урон по боссу: " + percent + "%")
                             .mergeStyle(i == 0 ? TextFormatting.GOLD : TextFormatting.GRAY),
                             player.getUniqueID());
+                }
+            }
+        }
+            // Bosses have a modest chance to leave one relic for their top contributor.
+            // Rewards are granted server-side and only for tracked boss encounters.
+            if (boss.getRNG().nextFloat() < 0.35F && !ranking.isEmpty()) {
+                net.minecraft.entity.player.PlayerEntity winner =
+                        boss.world.getPlayerByUuid(ranking.get(0).getKey());
+                if (winner instanceof ServerPlayerEntity) {
+                    ItemStack relic = new ItemStack(boss.getRNG().nextBoolean()
+                            ? RelicItems.VITAL_RELIC : RelicItems.SWIFT_RELIC);
+                    ServerPlayerEntity recipient = (ServerPlayerEntity) winner;
+                    if (!recipient.addItemStackToInventory(relic)) {
+                        recipient.dropItem(relic, false);
+                    }
+                    recipient.sendMessage(new StringTextComponent("Босс оставил реликвию!")
+                            .mergeStyle(TextFormatting.LIGHT_PURPLE), recipient.getUniqueID());
                 }
             }
         }
