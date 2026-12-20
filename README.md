@@ -14,7 +14,7 @@ ASTERIA is an experimental Minecraft Forge RPG mod for **Minecraft Java 1.16.5**
 - XP and level progression with bounded rewards and a level ceiling.
 - Four upgradeable attributes: Vitality, Dexterity, Strength and Endurance.
 - ASTERIA progression hub (default key: **P**) with overview, a live quest journal, guides, boss notes, relics, crafting, stats and a dedicated arsenal catalogue.
-- Three persistent introductory quests: defeat 10 hostile mobs, craft ASTERIA equipment/altar, and defeat a boss; completions award XP and survive death/relogin.
+- Four persistent introductory quests: defeat 10 hostile mobs, craft ASTERIA equipment/altar, defeat a boss, and infuse an item at the Relic Altar; completions award XP and survive death/relogin.
 - Starting character health set to **2 hearts**; reduced baseline movement speed and jump height.
 - Boss encounter tracking, boss health bars, damage contribution display and relic drops.
 - Sword mastery progression.
@@ -41,7 +41,7 @@ Use a **new test world** and check:
 - Open the progression hub with **P** and browse every page.
 - Confirm the starting health is 2 hearts.
 - Gain XP and verify that level/XP and quest progress persist after leaving and rejoining.
-- Complete the three introductory quests and verify their live counters, completion states and XP rewards.
+- Complete the four introductory quests and verify their live counters, completion states and XP rewards.
 - Allocate each attribute and confirm the displayed values update.
 - Craft ASTERIA weapons, astral armor and the Relic Altar.
 - Inspect weapons in first- and third-person views and armor while equipped.

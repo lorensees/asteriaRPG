@@ -150,31 +150,35 @@ public final class ProgressionScreen extends Screen {
     private void renderQuests(MatrixStack m, int l, int t) {
         int x = l + 153;
         line(m, x, t + 91, "ЖУРНАЛ ИСПЫТАНИЙ", 0xFFE9E2D8);
-        questRow(m, x, t + 108, "Охотник на чудовищ",
+        questRow(m, x, t + 101, "Охотник на чудовищ",
                 ClientProgressionState.getQuestHostileKills(), 10,
                 ClientProgressionState.getQuestHostileKills() >= 10,
                 "Убей 10 враждебных существ");
-        questRow(m, x, t + 157, "Первое творение",
+        questRow(m, x, t + 143, "Первое творение",
                 ClientProgressionState.isQuestCraftedGear() ? 1 : 0, 1,
                 ClientProgressionState.isQuestCraftedGear(),
-                "Создай любое оружие, броню или алтарь ASTERIA");
-        questRow(m, x, t + 206, "Падение титана",
+                "Создай оружие, броню или алтарь ASTERIA");
+        questRow(m, x, t + 185, "Падение титана",
                 ClientProgressionState.isQuestDefeatedBoss() ? 1 : 0, 1,
                 ClientProgressionState.isQuestDefeatedBoss(),
                 "Победи босса с большим запасом здоровья");
+        questRow(m, x, t + 227, "Наследие реликвии",
+                ClientProgressionState.isQuestInfusedGear() ? 1 : 0, 1,
+                ClientProgressionState.isQuestInfusedGear(),
+                "Наложи реликвию на предмет у алтаря");
     }
 
     private void questRow(MatrixStack m, int x, int y, String title, int progress,
                           int target, boolean complete, String description) {
-        fill(m, x, y, x + 286, y + 42, 0xAA302A38);
-        fill(m, x, y, x + 3, y + 42, complete ? 0xFF77B879 : 0xFFC49A55);
-        line(m, x + 10, y + 6, (complete ? "✓ " : "◇ ") + title,
+        fill(m, x, y, x + 286, y + 38, 0xAA302A38);
+        fill(m, x, y, x + 3, y + 38, complete ? 0xFF77B879 : 0xFFC49A55);
+        line(m, x + 10, y + 4, (complete ? "✓ " : "◇ ") + title,
                 complete ? 0xFF91D99A : 0xFFFFD98A);
-        line(m, x + 10, y + 19, description, 0xFFD0C8D6);
-        line(m, x + 244, y + 6, progress + "/" + target, 0xFFE8E1D8);
-        fill(m, x + 10, y + 34, x + 276, y + 38, 0xFF17141C);
+        line(m, x + 10, y + 17, description, 0xFFD0C8D6);
+        line(m, x + 244, y + 4, progress + "/" + target, 0xFFE8E1D8);
+        fill(m, x + 10, y + 30, x + 276, y + 34, 0xFF17141C);
         int width = Math.max(0, Math.min(266, 266 * progress / target));
-        if (width > 0) fill(m, x + 10, y + 34, x + 10 + width, y + 38,
+        if (width > 0) fill(m, x + 10, y + 30, x + 10 + width, y + 34,
                 complete ? 0xFF77B879 : 0xFFC49A55);
     }
 

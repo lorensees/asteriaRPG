@@ -2,6 +2,10 @@ package com.asteria.events;
 
 import com.asteria.blocks.AsteriaBlocks;
 import com.asteria.items.RelicInfusion;
+import com.asteria.config.AsteriaConfig;
+import com.asteria.network.AsteriaNetwork;
+import com.asteria.progression.PlayerProgression;
+import com.asteria.progression.QuestProgress;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -43,6 +47,18 @@ public final class RelicInfusionEvents {
             player.inventory.markDirty();
             player.sendStatusMessage(new StringTextComponent("Реликвия успешно наложена!")
                     .mergeStyle(TextFormatting.LIGHT_PURPLE), true);
+            QuestProgress quests = QuestProgress.get(player);
+            if (quests.recordInfusion()) {
+                quests.store(player);
+                PlayerProgression progression = PlayerProgression.get(player);
+                progression.addXp(200, AsteriaConfig.BASE_XP.get(),
+                        AsteriaConfig.XP_GROWTH.get(), AsteriaConfig.MAX_LEVEL.get());
+                progression.store(player);
+                player.sendMessage(new StringTextComponent("Квест выполнен: Наследие реликвии (+200 XP)"),
+                        player.getUniqueID());
+                AsteriaNetwork.sync((ServerPlayerEntity) player);
+                AsteriaNetwork.syncQuests((ServerPlayerEntity) player);
+            }
             event.setCancellationResult(ActionResultType.SUCCESS);
             event.setCanceled(true);
         }
