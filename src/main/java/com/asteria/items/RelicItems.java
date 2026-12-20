@@ -8,10 +8,9 @@ import net.minecraftforge.fml.common.Mod;
 /** Small, server-validated relic item set. */
 @Mod.EventBusSubscriber(modid = "asteria", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class RelicItems {
-    public static final Item VITAL_RELIC = new Item(new Item.Properties()
-            maxStackSize(1));
+    public static final Item VITAL_RELIC = new Item(new Item.Properties().maxStackSize(1));
     public static final Item SWIFT_RELIC = new Item(new Item.Properties()
-            .group(ItemGroup.MISC).maxStackSize(1));
+            .maxStackSize(1));
 
     private RelicItems() {}
 
