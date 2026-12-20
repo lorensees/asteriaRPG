@@ -1,1 +1,6 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"asteria:item/astral_helmet"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "asteria:item/astral_helmet"
+  }
+}
