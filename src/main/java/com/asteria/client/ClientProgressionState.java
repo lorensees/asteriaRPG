@@ -15,6 +15,9 @@ public final class ClientProgressionState {
     private static int swordMasteryLevel;
     private static long swordMasteryXp;
     private static long swordMasteryXpToNext = Long.MAX_VALUE;
+    private static int questHostileKills;
+    private static boolean questCraftedGear;
+    private static boolean questDefeatedBoss;
 
     private ClientProgressionState() {}
 
@@ -38,6 +41,18 @@ public final class ClientProgressionState {
             ((ProgressionScreen) current).refreshButtons();
         }
     }
+
+    public static void updateQuests(int hostileKills, boolean craftedGear, boolean defeatedBoss) {
+        questHostileKills = clamp(hostileKills, 0, 10);
+        questCraftedGear = craftedGear;
+        questDefeatedBoss = defeatedBoss;
+        Screen current = Minecraft.getInstance().currentScreen;
+        if (current instanceof ProgressionScreen) ((ProgressionScreen) current).refreshButtons();
+    }
+
+    public static int getQuestHostileKills() { return questHostileKills; }
+    public static boolean isQuestCraftedGear() { return questCraftedGear; }
+    public static boolean isQuestDefeatedBoss() { return questDefeatedBoss; }
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
