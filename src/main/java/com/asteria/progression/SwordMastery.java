@@ -60,6 +60,10 @@ public final class SwordMastery {
         return mastery;
     }
 
+    public static void copy(PlayerEntity from, PlayerEntity to) {
+        get(from).store(to);
+    }
+
     public void store(PlayerEntity player) {
         player.getPersistentData().put(KEY, save());
     }

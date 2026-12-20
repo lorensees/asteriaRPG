@@ -15,8 +15,6 @@ import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 import com.mojang.blaze3d.matrix.MatrixStack;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * ASTERIA's in-game codex and progression hub.
@@ -36,9 +34,9 @@ public final class ProgressionScreen extends Screen {
 
     private final Button[] tabButtons = new Button[8];
     private final Button[] upgradeButtons = new Button[4];
-    private final List<Button> pageButtons = new ArrayList<>();
     private int panelLeft;
     private int panelTop;
+    private float panelScale = 1.0F;
     private int selectedTab = TAB_OVERVIEW;
 
     public ProgressionScreen() {
@@ -47,24 +45,32 @@ public final class ProgressionScreen extends Screen {
 
     @Override
     protected void init() {
-        panelLeft = (width - PANEL_WIDTH) / 2;
-        panelTop = (height - PANEL_HEIGHT) / 2;
+        panelScale = Math.min(1.0F, Math.min((width - 16.0F) / PANEL_WIDTH,
+                (height - 16.0F) / PANEL_HEIGHT));
+        panelScale = Math.max(0.55F, panelScale);
+        panelLeft = (int) ((width - PANEL_WIDTH * panelScale) / 2.0F);
+        panelTop = (int) ((height - PANEL_HEIGHT * panelScale) / 2.0F);
         String[] names = {"Главная", "Квесты", "Гайды", "Боссы", "Реликвии", "Ремесло", "Статистика", "Арсенал"};
         for (int i = 0; i < names.length; i++) {
             final int tab = i;
-            tabButtons[i] = addButton(new Button(panelLeft + 13, panelTop + 48 + i * 31,
-                    112, 25, new StringTextComponent(names[i]), b -> selectTab(tab)));
+            tabButtons[i] = addButton(new Button(sx(13), sy(48 + i * 31),
+                    sw(112), sh(25), new StringTextComponent(names[i]), b -> selectTab(tab)));
         }
         for (int i = 0; i < upgradeButtons.length; i++) {
             final int attributeId = i;
-            upgradeButtons[i] = addButton(new Button(panelLeft + 410, panelTop + 112 + i * 34,
-                    30, 20, new StringTextComponent("+"),
+            upgradeButtons[i] = addButton(new Button(sx(410), sy(112 + i * 34),
+                    sw(30), sh(20), new StringTextComponent("+"),
                     b -> AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
         }
-        addButton(new Button(panelLeft + PANEL_WIDTH - 91, panelTop + PANEL_HEIGHT - 30,
-                78, 20, new TranslationTextComponent("gui.done"), b -> onClose()));
+        addButton(new Button(sx(PANEL_WIDTH - 91), sy(PANEL_HEIGHT - 30),
+                sw(78), sh(20), new TranslationTextComponent("gui.done"), b -> onClose()));
         refreshButtons();
     }
+
+    private int sx(int x) { return panelLeft + Math.round(x * panelScale); }
+    private int sy(int y) { return panelTop + Math.round(y * panelScale); }
+    private int sw(int w) { return Math.max(1, Math.round(w * panelScale)); }
+    private int sh(int h) { return Math.max(1, Math.round(h * panelScale)); }
 
     private void selectTab(int tab) {
         selectedTab = tab;
@@ -73,7 +79,9 @@ public final class ProgressionScreen extends Screen {
 
     public void refreshButtons() {
         for (int i = 0; i < tabButtons.length; i++) {
-            if (tabButtons[i] != null) tabButtons[i].active = i != selectedTab;
+            if (tabButtons[i] != null) {
+                tabButtons[i].active = i != selectedTab;
+            }
         }
         for (int i = 0; i < upgradeButtons.length; i++) {
             if (upgradeButtons[i] != null) {
@@ -93,13 +101,16 @@ public final class ProgressionScreen extends Screen {
     @Override
     public void render(MatrixStack matrix, int mouseX, int mouseY, float partialTicks) {
         renderBackground(matrix);
-        int l = panelLeft, t = panelTop, r = l + PANEL_WIDTH, b = t + PANEL_HEIGHT;
+        matrix.push();
+        matrix.translate(panelLeft, panelTop, 0.0F);
+        matrix.scale(panelScale, panelScale, 1.0F);
+        int l = 0, t = 0, r = PANEL_WIDTH, b = PANEL_HEIGHT;
         fill(matrix, l - 3, t - 3, r + 3, b + 3, 0xFF08070D);
         fill(matrix, l, t, r, b, 0xF0191721);
         fill(matrix, l, t, r, t + 3, 0xFFC49A55);
         fill(matrix, l + 137, t + 39, l + 138, b - 42, 0xFF514333);
         fill(matrix, l + 12, t + 35, r - 12, t + 36, 0xFF514333);
-        drawCenteredString(matrix, font, "A S T E R I A", width / 2, t + 13, 0xFFFFD98A);
+        drawCenteredString(matrix, font, "A S T E R I A", PANEL_WIDTH / 2, t + 13, 0xFFFFD98A);
         font.drawString(matrix, pageTitle(), l + 153, t + 49, 0xFFFFD98A);
         font.drawString(matrix, "УРОВЕНЬ " + ClientProgressionState.getLevel(),
                 l + 153, t + 65, 0xFFBFB7C8);
@@ -115,6 +126,7 @@ public final class ProgressionScreen extends Screen {
             case TAB_ARSENAL: renderArsenal(matrix, l, t); break;
             default: renderOverview(matrix, l, t);
         }
+        matrix.pop();
         super.render(matrix, mouseX, mouseY, partialTicks);
     }
 
@@ -140,6 +152,11 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 94, "Добро пожаловать в мир ASTERIA.", 0xFFE9E2D8);
         line(m, x, t + 112, "Твой путь начинается с исследования мира,", 0xFFBDB6C5);
         line(m, x, t + 125, "охоты на сильных противников и поиска реликвий.", 0xFFBDB6C5);
+        if (Minecraft.getInstance().player != null) {
+            line(m, x, t + 139, "Здоровье: "
+                    + Math.round(Minecraft.getInstance().player.getHealth()) + " / "
+                    + Math.round(Minecraft.getInstance().player.getMaxHealth()) + " HP", 0xFFE28B83);
+        }
         panel(m, x, t + 151, 286, 45, "ПРОГРЕСС", "Опыт: " + ClientProgressionState.getXp()
                 + " / " + displayXp(ClientProgressionState.getXpToNext()));
         panel(m, x, t + 204, 137, 42, "ОЧКИ РАЗВИТИЯ", Integer.toString(ClientProgressionState.getPoints()));
@@ -157,15 +174,15 @@ public final class ProgressionScreen extends Screen {
         questRow(m, x, t + 143, "Первое творение",
                 ClientProgressionState.isQuestCraftedGear() ? 1 : 0, 1,
                 ClientProgressionState.isQuestCraftedGear(),
-                "Создай оружие, броню или алтарь ASTERIA");
+                "Создай оружие, броню или алтарь");
         questRow(m, x, t + 185, "Падение титана",
                 ClientProgressionState.isQuestDefeatedBoss() ? 1 : 0, 1,
                 ClientProgressionState.isQuestDefeatedBoss(),
-                "Победи босса с большим запасом здоровья");
+                "Победи босса (100+ HP)");
         questRow(m, x, t + 227, "Наследие реликвии",
                 ClientProgressionState.isQuestInfusedGear() ? 1 : 0, 1,
                 ClientProgressionState.isQuestInfusedGear(),
-                "Наложи реликвию на предмет у алтаря");
+                "Усиль экипировку у алтаря");
     }
 
     private void questRow(MatrixStack m, int x, int y, String title, int progress,
@@ -188,9 +205,10 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 116, "• Получай опыт за победы над существами.", 0xFFBDB6C5);
         line(m, x, t + 134, "• Открывай P и распределяй очки развития.", 0xFFBDB6C5);
         line(m, x, t + 152, "• Ищи алтарь реликвий и подходящие предметы.", 0xFFBDB6C5);
-        line(m, x, t + 180, "• Сила повышает урон; стойкость снижает входящий урон.", 0xFFBDB6C5);
-        line(m, x, t + 198, "• Живучесть повышает максимум здоровья.", 0xFFBDB6C5);
-        line(m, x, t + 216, "• Ловкость повышает скорость передвижения.", 0xFFBDB6C5);
+        line(m, x, t + 180, "• Сила повышает урон.", 0xFFBDB6C5);
+        line(m, x, t + 196, "• Стойкость снижает входящий урон.", 0xFFBDB6C5);
+        line(m, x, t + 214, "• Живучесть повышает максимум здоровья.", 0xFFBDB6C5);
+        line(m, x, t + 232, "• Ловкость повышает скорость передвижения.", 0xFFBDB6C5);
     }
 
     private void renderBosses(MatrixStack m, int l, int t) {
@@ -206,20 +224,20 @@ public final class ProgressionScreen extends Screen {
     private void renderRelics(MatrixStack m, int l, int t) {
         int x = l + 153;
         panel(m, x, t + 92, 286, 49, "РЕЛИКВИЯ ЖИЗНЕННОЙ СИЛЫ",
-                "Вне руки: +2 сердца; для усиления брони.");
+                "+2 сердца во второй руке.");
         panel(m, x, t + 151, 286, 49, "РЕЛИКВИЯ СТРЕМИТЕЛЬНОСТИ",
-                "Во второй руке: бонус к скорости; для оружия.");
-        line(m, x, t + 218, "Надень реликвию во вторую руку, чтобы включить эффект.", 0xFFBDB6C5);
+                "Бонус скорости во второй руке.");
+        line(m, x, t + 218, "Реликвии усиливают экипировку через алтарь.", 0xFFBDB6C5);
     }
 
     private void renderCrafting(MatrixStack m, int l, int t) {
         int x = l + 153;
         line(m, x, t + 94, "АЛТАРЬ РЕЛИКВИЙ", 0xFFE9E2D8);
         line(m, x, t + 116, "1. Возьми предмет в основную руку.", 0xFFBDB6C5);
-        line(m, x, t + 134, "2. Возьми подходящую реликвию во вторую руку.", 0xFFBDB6C5);
-        line(m, x, t + 152, "3. Нажми ПКМ по алтарю, чтобы выполнить наложение.", 0xFFBDB6C5);
-        line(m, x, t + 180, "Жизненная сила — для брони; стремительность — для меча.", 0xFFE2B96E);
-        line(m, x, t + 209, "Оружие и броня создаются на верстаке; алтарь — по рецепту.", 0xFF8F8798);
+        line(m, x, t + 134, "2. Реликвию положи во вторую руку.", 0xFFBDB6C5);
+        line(m, x, t + 152, "3. Нажми ПКМ по алтарю.", 0xFFBDB6C5);
+        line(m, x, t + 180, "Жизненная сила — броня; стремительность — меч.", 0xFFE2B96E);
+        line(m, x, t + 209, "Оружие, броня и алтарь создаются по рецептам.", 0xFF8F8798);
     }
 
     private void renderArsenal(MatrixStack m, int l, int t) {
@@ -238,8 +256,8 @@ public final class ProgressionScreen extends Screen {
                 new ItemStack(RelicItems.SWIFT_RELIC),
                 new ItemStack(Item.getItemFromBlock(AsteriaBlocks.RELIC_ALTAR))
         };
-        String[] names = {"Большая коса", "Двуручный меч", "Боевой топор", "Катана",
-                "Шлем", "Нагрудник", "Поножи", "Сапоги", "Живучесть", "Стремительность", "Алтарь реликвий"};
+        String[] names = {"Коса", "Меч", "Топор", "Катана",
+                "Шлем", "Нагруд.", "Поножи", "Сапоги", "Жизнь", "Скорость", "Алтарь"};
         for (int i = 0; i < stacks.length; i++) {
             int col = i % 4;
             int row = i / 4;
@@ -249,7 +267,7 @@ public final class ProgressionScreen extends Screen {
             Minecraft.getInstance().getItemRenderer().renderItemAndEffectIntoGUI(stacks[i], cellX + 23, cellY + 3);
             drawCenteredString(m, font, names[i], cellX + 32, cellY + 36, 0xFFE8E1D8);
         }
-        line(m, x, t + 274, "Предметы ASTERIA вынесены в этот отдельный каталог.", 0xFFBDB6C5);
+        line(m, x, t + 274, "Предметы ASTERIA — рецепты и награды боссов.", 0xFFBDB6C5);
     }
 
     private void renderStats(MatrixStack m, int l, int t) {
@@ -262,7 +280,9 @@ public final class ProgressionScreen extends Screen {
             line(m, x + 9, y + 9, names[i], 0xFFE8E1D8);
             line(m, l + 383, y + 9, ClientProgressionState.getAttribute(i) + " / 100", 0xFFFFD98A);
         }
-        line(m, x, t + 255, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
+        line(m, x, t + 255, "За очко: Сила +1% урона; Живучесть +0,5 HP.", 0xFFBDB6C5);
+        line(m, x, t + 269, "За очко: Ловкость +0,25% скорости; Стойкость -0,5%.", 0xFFBDB6C5);
+        line(m, x, t + 283, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
     }
 
     private void panel(MatrixStack m, int x, int y, int w, int h, String title, String value) {
