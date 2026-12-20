@@ -8,113 +8,205 @@ import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 import com.mojang.blaze3d.matrix.MatrixStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * ASTERIA's in-game codex and progression hub.
+ * Kept lightweight: vanilla widgets and immediate-mode drawing only.
+ */
 public final class ProgressionScreen extends Screen {
-    private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 250;
+    private static final int PANEL_WIDTH = 470;
+    private static final int PANEL_HEIGHT = 300;
+    private static final int TAB_OVERVIEW = 0;
+    private static final int TAB_QUESTS = 1;
+    private static final int TAB_GUIDE = 2;
+    private static final int TAB_BOSSES = 3;
+    private static final int TAB_RELICS = 4;
+    private static final int TAB_CRAFTING = 5;
+    private static final int TAB_STATS = 6;
+
+    private final Button[] tabButtons = new Button[7];
     private final Button[] upgradeButtons = new Button[4];
+    private final List<Button> pageButtons = new ArrayList<>();
     private int panelLeft;
     private int panelTop;
+    private int selectedTab = TAB_OVERVIEW;
 
     public ProgressionScreen() {
-        super(new TranslationTextComponent("screen.asteria.title"));
+        super(new StringTextComponent("ASTERIA"));
     }
 
     @Override
     protected void init() {
         panelLeft = (width - PANEL_WIDTH) / 2;
         panelTop = (height - PANEL_HEIGHT) / 2;
-        int buttonX = panelLeft + PANEL_WIDTH - 48;
-        int firstRowY = panelTop + 92;
-
+        String[] names = {"Главная", "Квесты", "Гайды", "Боссы", "Реликвии", "Ремесло", "Статистика"};
+        for (int i = 0; i < names.length; i++) {
+            final int tab = i;
+            tabButtons[i] = addButton(new Button(panelLeft + 13, panelTop + 48 + i * 31,
+                    112, 25, new StringTextComponent(names[i]), b -> selectTab(tab)));
+        }
         for (int i = 0; i < upgradeButtons.length; i++) {
             final int attributeId = i;
-            upgradeButtons[i] = addButton(new Button(buttonX, firstRowY + i * 25, 30, 20,
-                    new StringTextComponent("+"), button ->
-                    AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
+            upgradeButtons[i] = addButton(new Button(panelLeft + 410, panelTop + 112 + i * 34,
+                    30, 20, new StringTextComponent("+"),
+                    b -> AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
         }
+        addButton(new Button(panelLeft + PANEL_WIDTH - 91, panelTop + PANEL_HEIGHT - 30,
+                78, 20, new TranslationTextComponent("gui.done"), b -> onClose()));
+        refreshButtons();
+    }
 
-        addButton(new Button(panelLeft + 110, panelTop + 221, 80, 20,
-                new TranslationTextComponent("gui.done"), button -> onClose()));
+    private void selectTab(int tab) {
+        selectedTab = tab;
         refreshButtons();
     }
 
     public void refreshButtons() {
+        for (int i = 0; i < tabButtons.length; i++) {
+            if (tabButtons[i] != null) tabButtons[i].active = i != selectedTab;
+        }
         for (int i = 0; i < upgradeButtons.length; i++) {
-            Button button = upgradeButtons[i];
-            if (button != null) {
-                button.active = ClientProgressionState.getPoints() > 0
+            if (upgradeButtons[i] != null) {
+                upgradeButtons[i].visible = selectedTab == TAB_STATS;
+                upgradeButtons[i].active = ClientProgressionState.getPoints() > 0
                         && ClientProgressionState.getAttribute(i) < 100;
             }
         }
     }
 
     @Override
-    public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(matrixStack);
+    public void tick() {
+        super.tick();
+        refreshButtons();
+    }
 
-        int left = panelLeft;
-        int top = panelTop;
-        int right = left + PANEL_WIDTH;
-        int bottom = top + PANEL_HEIGHT;
+    @Override
+    public void render(MatrixStack matrix, int mouseX, int mouseY, float partialTicks) {
+        renderBackground(matrix);
+        int l = panelLeft, t = panelTop, r = l + PANEL_WIDTH, b = t + PANEL_HEIGHT;
+        fill(matrix, l - 3, t - 3, r + 3, b + 3, 0xFF08070D);
+        fill(matrix, l, t, r, b, 0xF0191721);
+        fill(matrix, l, t, r, t + 3, 0xFFC49A55);
+        fill(matrix, l + 137, t + 39, l + 138, b - 42, 0xFF514333);
+        fill(matrix, l + 12, t + 35, r - 12, t + 36, 0xFF514333);
+        drawCenteredString(matrix, font, "A S T E R I A", width / 2, t + 13, 0xFFFFD98A);
+        font.drawString(matrix, pageTitle(), l + 153, t + 49, 0xFFFFD98A);
+        font.drawString(matrix, "УРОВЕНЬ " + ClientProgressionState.getLevel(),
+                l + 153, t + 65, 0xFFBFB7C8);
 
-        fill(matrixStack, left - 2, top - 2, right + 2, bottom + 2, 0xFF09080D);
-        fill(matrixStack, left, top, right, bottom, 0xF01B1922);
-        fill(matrixStack, left, top, right, top + 2, 0xFFB88A42);
-        fill(matrixStack, left + 12, top + 29, right - 12, top + 30, 0xFF514333);
-
-        drawCenteredString(matrixStack, font, title, width / 2, top + 10, 0xFFFFD98A);
-        font.drawString(matrixStack,
-                new TranslationTextComponent("screen.asteria.level", ClientProgressionState.getLevel()).getString(),
-                left + 18, top + 38, 0xFFE7E0D3);
-        font.drawString(matrixStack,
-                new TranslationTextComponent("screen.asteria.points", ClientProgressionState.getPoints()).getString(),
-                left + 18, top + 52, 0xFFFFD98A);
-
-        long required = ClientProgressionState.getXpToNext();
-        String xpText = required == Long.MAX_VALUE
-                ? new TranslationTextComponent("screen.asteria.max_level").getString()
-                : new TranslationTextComponent("screen.asteria.xp",
-                        ClientProgressionState.getXp(), required).getString();
-        font.drawString(matrixStack, xpText, left + 18, top + 68, 0xFFBDB7C5);
-
-        int barLeft = left + 18;
-        int barTop = top + 82;
-        int barWidth = PANEL_WIDTH - 36;
-        fill(matrixStack, barLeft, barTop, barLeft + barWidth, barTop + 6, 0xFF09080D);
-        fill(matrixStack, barLeft + 1, barTop + 1, barLeft + barWidth - 1, barTop + 5, 0xFF37323E);
-        if (required != Long.MAX_VALUE && required > 0L) {
-            double ratio = Math.min(1.0D, (double) ClientProgressionState.getXp() / (double) required);
-            int progressWidth = (int) ((barWidth - 2) * ratio);
-            if (progressWidth > 0) {
-                fill(matrixStack, barLeft + 1, barTop + 1,
-                        barLeft + 1 + progressWidth, barTop + 5, 0xFFC18D43);
-            }
+        switch (selectedTab) {
+            case TAB_OVERVIEW: renderOverview(matrix, l, t); break;
+            case TAB_QUESTS: renderQuests(matrix, l, t); break;
+            case TAB_GUIDE: renderGuide(matrix, l, t); break;
+            case TAB_BOSSES: renderBosses(matrix, l, t); break;
+            case TAB_RELICS: renderRelics(matrix, l, t); break;
+            case TAB_CRAFTING: renderCrafting(matrix, l, t); break;
+            case TAB_STATS: renderStats(matrix, l, t); break;
+            default: renderOverview(matrix, l, t);
         }
+        super.render(matrix, mouseX, mouseY, partialTicks);
+    }
 
-        long masteryRequired = ClientProgressionState.getSwordMasteryXpToNext();
-        String masteryText = masteryRequired == Long.MAX_VALUE
-                ? "Sword mastery " + ClientProgressionState.getSwordMasteryLevel() + " (MAX)"
-                : "Sword mastery " + ClientProgressionState.getSwordMasteryLevel() + " — "
-                        + ClientProgressionState.getSwordMasteryXp() + "/" + masteryRequired;
-        font.drawString(matrixStack, masteryText, left + 18, top + 92, 0xFFB9A5E8);
-
-        String[] keys = {
-                "screen.asteria.strength",
-                "screen.asteria.vitality",
-                "screen.asteria.dexterity",
-                "screen.asteria.endurance"
-        };
-        for (int i = 0; i < keys.length; i++) {
-            int rowTop = top + 108 + i * 25;
-            fill(matrixStack, left + 12, rowTop, right - 12, rowTop + 22,
-                    (i % 2 == 0) ? 0x663B3442 : 0x66302934);
-            font.drawString(matrixStack, new TranslationTextComponent(keys[i]).getString(),
-                    left + 20, rowTop + 7, 0xFFE8E1D8);
-            font.drawString(matrixStack, Integer.toString(ClientProgressionState.getAttribute(i)),
-                    right - 78, rowTop + 7, 0xFFFFD98A);
+    private String pageTitle() {
+        switch (selectedTab) {
+            case TAB_QUESTS: return "ЖУРНАЛ ПРИКЛЮЧЕНИЙ";
+            case TAB_GUIDE: return "БИБЛИОТЕКА ЗНАНИЙ";
+            case TAB_BOSSES: return "АРХИВ БОССОВ";
+            case TAB_RELICS: return "КОЛЛЕКЦИЯ РЕЛИКВИЙ";
+            case TAB_CRAFTING: return "МАСТЕРСКАЯ";
+            case TAB_STATS: return "ХАРАКТЕРИСТИКИ";
+            default: return "ПУТЬ ИСКАТЕЛЯ";
         }
+    }
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    private void line(MatrixStack m, int x, int y, String text, int color) {
+        font.drawString(m, text, x, y, color);
+    }
+
+    private void renderOverview(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 94, "Добро пожаловать в мир ASTERIA.", 0xFFE9E2D8);
+        line(m, x, t + 112, "Твой путь начинается с исследования мира,", 0xFFBDB6C5);
+        line(m, x, t + 125, "охоты на сильных противников и поиска реликвий.", 0xFFBDB6C5);
+        panel(m, x, t + 151, 286, 45, "ПРОГРЕСС", "Опыт: " + ClientProgressionState.getXp()
+                + " / " + displayXp(ClientProgressionState.getXpToNext()));
+        panel(m, x, t + 204, 137, 42, "ОЧКИ РАЗВИТИЯ", Integer.toString(ClientProgressionState.getPoints()));
+        panel(m, x + 149, t + 204, 137, 42, "МАСТЕРСТВО МЕЧА",
+                Integer.toString(ClientProgressionState.getSwordMasteryLevel()));
+    }
+
+    private void renderQuests(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 94, "ЖУРНАЛ КВЕСТОВ", 0xFFE9E2D8);
+        line(m, x, t + 116, "Здесь будут сюжетные задания, поручения и награды.", 0xFFBDB6C5);
+        line(m, x, t + 139, "Система квестов ещё не подключена.", 0xFFE2B96E);
+        line(m, x, t + 168, "Текущий этап: исследуй мир и развивай персонажа.", 0xFFBDB6C5);
+    }
+
+    private void renderGuide(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 94, "ПЕРВЫЕ ШАГИ", 0xFFE9E2D8);
+        line(m, x, t + 116, "• Получай опыт за победы над существами.", 0xFFBDB6C5);
+        line(m, x, t + 134, "• Открывай P и распределяй очки развития.", 0xFFBDB6C5);
+        line(m, x, t + 152, "• Ищи алтарь реликвий и подходящие предметы.", 0xFFBDB6C5);
+        line(m, x, t + 180, "• Сила повышает урон; стойкость снижает входящий урон.", 0xFFBDB6C5);
+        line(m, x, t + 198, "• Живучесть повышает максимум здоровья.", 0xFFBDB6C5);
+        line(m, x, t + 216, "• Ловкость повышает скорость передвижения.", 0xFFBDB6C5);
+    }
+
+    private void renderBosses(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 94, "ПОИСК И ПРИЗЫВ", 0xFFE9E2D8);
+        line(m, x, t + 116, "Босс распознаётся по повышенному максимуму здоровья.", 0xFFBDB6C5);
+        line(m, x, t + 139, "Порог босса настраивается в конфигурации ASTERIA.", 0xFFBDB6C5);
+        line(m, x, t + 168, "Уникальные способы призыва и координаты боссов", 0xFFE2B96E);
+        line(m, x, t + 181, "появятся здесь после добавления самих боссов.", 0xFFE2B96E);
+        line(m, x, t + 211, "Пока не выдумываем места или рецепты призыва.", 0xFF8F8798);
+    }
+
+    private void renderRelics(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        panel(m, x, t + 92, 286, 49, "РЕЛИКВИЯ ЖИЗНЕННОЙ СИЛЫ",
+                "Вне руки: +2 сердца; для усиления брони.");
+        panel(m, x, t + 151, 286, 49, "РЕЛИКВИЯ СТРЕМИТЕЛЬНОСТИ",
+                "Во второй руке: бонус к скорости; для оружия.");
+        line(m, x, t + 218, "Надень реликвию во вторую руку, чтобы включить эффект.", 0xFFBDB6C5);
+    }
+
+    private void renderCrafting(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 94, "АЛТАРЬ РЕЛИКВИЙ", 0xFFE9E2D8);
+        line(m, x, t + 116, "1. Возьми предмет в основную руку.", 0xFFBDB6C5);
+        line(m, x, t + 134, "2. Возьми подходящую реликвию во вторую руку.", 0xFFBDB6C5);
+        line(m, x, t + 152, "3. Нажми ПКМ по алтарю, чтобы выполнить наложение.", 0xFFBDB6C5);
+        line(m, x, t + 180, "Жизненная сила — для брони; стремительность — для меча.", 0xFFE2B96E);
+        line(m, x, t + 209, "Другие рецепты и схемы будут добавлены сюда.", 0xFF8F8798);
+    }
+
+    private void renderStats(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 91, "Свободные очки: " + ClientProgressionState.getPoints(), 0xFFFFD98A);
+        String[] names = {"Сила", "Живучесть", "Ловкость", "Стойкость"};
+        for (int i = 0; i < names.length; i++) {
+            int y = t + 112 + i * 34;
+            fill(m, x, y, l + 445, y + 26, i % 2 == 0 ? 0x663B3442 : 0x66302934);
+            line(m, x + 9, y + 9, names[i], 0xFFE8E1D8);
+            line(m, l + 383, y + 9, ClientProgressionState.getAttribute(i) + " / 100", 0xFFFFD98A);
+        }
+        line(m, x, t + 255, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
+    }
+
+    private void panel(MatrixStack m, int x, int y, int w, int h, String title, String value) {
+        fill(m, x, y, x + w, y + h, 0xAA302A38);
+        fill(m, x, y, x + 2, y + h, 0xFFC49A55);
+        line(m, x + 10, y + 9, title, 0xFFFFD98A);
+        line(m, x + 10, y + 25, value, 0xFFE8E1D8);
+    }
+
+    private String displayXp(long value) {
+        return value == Long.MAX_VALUE ? "MAX" : Long.toString(value);
     }
 
     @Override
