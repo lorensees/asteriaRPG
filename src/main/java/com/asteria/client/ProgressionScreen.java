@@ -303,7 +303,7 @@ public final class ProgressionScreen extends Screen {
         private boolean selected;
 
         private HubButton(int x, int y, int width, int height,
-                          net.minecraft.util.text.ITextComponent message, IPressable action) {
+                          net.minecraft.util.text.ITextComponent message, Button.IPressable action) {
             super(x, y, width, height, message, action);
         }
 
