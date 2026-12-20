@@ -137,26 +137,37 @@ registered = {
     "asteria:astral_boots", "asteria:vital_relic", "asteria:swift_relic", "asteria:relic_altar",
 }
 for path, doc in documents.items():
-    if "/recipes/" not in path.as_posix():
-        continue
-    if doc.get("type") not in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless"):
-        fail(path, f"unsupported recipe type {doc.get('type')}")
-    result = doc.get("result", {}).get("item")
-    if isinstance(result, str) and result.startswith("asteria:") and result not in registered:
-        fail(path, f"recipe result is not registered: {result}")
-    def walk_items(value):
-        if isinstance(value, dict):
-            item = value.get("item")
-            if isinstance(item, str) and item.startswith("asteria:") and item not in registered:
-                fail(path, f"ingredient is not registered: {item}")
-            for child in value.values():
-                walk_items(child)
-        elif isinstance(value, list):
-            for child in value:
-                walk_items(child)
-    walk_items(doc.get("key", doc.get("ingredients", {})))
+    if "/recipes/" in path.as_posix():
+        if doc.get("type") not in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless"):
+            fail(path, f"unsupported recipe type {doc.get('type')}")
+        result = doc.get("result", {}).get("item")
+        if isinstance(result, str) and result.startswith("asteria:") and result not in registered:
+            fail(path, f"recipe result is not registered: {result}")
+        def walk_items(value):
+            if isinstance(value, dict):
+                item = value.get("item")
+                if isinstance(item, str) and item.startswith("asteria:") and item not in registered:
+                    fail(path, f"ingredient is not registered: {item}")
+                for child in value.values():
+                    walk_items(child)
+            elif isinstance(value, list):
+                for child in value:
+                    walk_items(child)
+        walk_items(doc.get("key", doc.get("ingredients", {})))
+    if "/loot_tables/" in path.as_posix():
+        def walk_loot(value):
+            if isinstance(value, dict):
+                name = value.get("name")
+                if isinstance(name, str) and name.startswith("asteria:") and name not in registered:
+                    fail(path, f"loot table item is not registered: {name}")
+                for child in value.values():
+                    walk_loot(child)
+            elif isinstance(value, list):
+                for child in value:
+                    walk_loot(child)
+        walk_loot(doc)
 
-# Every custom registry item must have an inventory model.
+# Every custom block must have a loot table so it does not vanish when mined.\nfor block in ("relic_altar",):\n    loot = ROOT / "data" / "asteria" / "loot_tables" / "blocks" / (block + ".json")\n    if not loot.exists():\n        fail(loot, "missing block drop loot table")\n\n# Every custom registry item must have an inventory model.
 for item in sorted(registered - {"asteria:relic_altar"}):
     name = item.split(":", 1)[1]
     model = ASSETS / "asteria" / "models" / "item" / (name + ".json")
