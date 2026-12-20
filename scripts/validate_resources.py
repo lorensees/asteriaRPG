@@ -17,7 +17,7 @@ for path in ROOT.rglob("*.json"):
 
 for path in ROOT.rglob("*.png"):
     data = path.read_bytes()
-    if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         errors.append(f"{path}: invalid PNG signature")
         continue
     offset = 8
@@ -40,7 +40,7 @@ for path in ROOT.rglob("*.png"):
         errors.append(f"{path}: {exc}")
 
 if errors:
-    print("\\n".join(errors), file=sys.stderr)
+    print("\n".join(errors), file=sys.stderr)
     sys.exit(1)
 
 print("ASTERIA resources OK: JSON parsed and all PNG chunks passed CRC checks.")
