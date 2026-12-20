@@ -3,7 +3,7 @@ package com.asteria.progression;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 
-/** Persistent server-owned counters for the three introductory ASTERIA quests. */
+/** Persistent server-owned counters for the introductory ASTERIA quests. */
 public final class QuestProgress {
     private static final String KEY = "AsteriaQuestProgress";
     private int hostileKills;
