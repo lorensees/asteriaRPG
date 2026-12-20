@@ -58,11 +58,11 @@ public final class ProgressionScreen extends Screen {
         }
         for (int i = 0; i < upgradeButtons.length; i++) {
             final int attributeId = i;
-            upgradeButtons[i] = addButton(new HubButton(sx(410), sy(112 + i * 34),
+            upgradeButtons[i] = addButton(new Button(sx(410), sy(112 + i * 34),
                     sw(30), sh(20), new StringTextComponent("+"),
                     b -> AsteriaNetwork.CHANNEL.sendToServer(new UpgradeAttributePacket(attributeId))));
         }
-        addButton(new HubButton(sx(PANEL_WIDTH - 91), sy(PANEL_HEIGHT - 30),
+        addButton(new Button(sx(PANEL_WIDTH - 91), sy(PANEL_HEIGHT - 30),
                 sw(78), sh(20), new TranslationTextComponent("gui.done"), b -> onClose()));
         refreshButtons();
     }
