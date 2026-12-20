@@ -31,6 +31,11 @@ public final class SwordMastery {
         return gained;
     }
 
+    /** Cooldown guard that remains usable if a world clock is reset or moved backwards. */
+    public static boolean canAwardHit(long now, long lastAward, boolean hasPreviousAward) {
+        return !hasPreviousAward || now < lastAward || now - lastAward >= 10L;
+    }
+
     public float damageMultiplier() {
         return 1.0F + Math.min(0.10F, level * 0.002F);
     }
