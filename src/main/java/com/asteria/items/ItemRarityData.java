@@ -15,8 +15,28 @@ public final class ItemRarityData {
     }
 
     public static ItemRarity get(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || stack.getTag() == null
-                || !stack.getTag().contains(KEY, 8)) return ItemRarity.COMMON;
-        return ItemRarity.byKey(stack.getTag().getString(KEY));
+        if (stack == null || stack.isEmpty()) return ItemRarity.COMMON;
+        if (stack.getTag() != null && stack.getTag().contains(KEY, 8)) {
+            return ItemRarity.byKey(stack.getTag().getString(KEY));
+        }
+        net.minecraft.util.ResourceLocation id = stack.getItem().getRegistryName();
+        if (id == null || !"asteria".equals(id.getNamespace())) return ItemRarity.COMMON;
+        switch (id.getPath()) {
+            case "great_scythe":
+            case "greatsword":
+            case "great_axe":
+                return ItemRarity.EPIC;
+            case "katana":
+            case "astral_helmet":
+            case "astral_chestplate":
+            case "astral_leggings":
+            case "astral_boots":
+                return ItemRarity.RARE;
+            case "vital_relic":
+            case "swift_relic":
+                return ItemRarity.LEGENDARY;
+            default:
+                return ItemRarity.COMMON;
+        }
     }
 }
