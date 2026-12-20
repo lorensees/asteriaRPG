@@ -33,10 +33,11 @@ public final class QuestEvents {
         boolean changed = false;
 
         if (victim instanceof MonsterEntity) {
-            if (quests.recordHostileKill()) {
+            boolean counterChanged = quests.recordHostileKill();
+            if (counterChanged && quests.getHostileKills() == 10) {
                 reward(player, 100, "Квест выполнен: Охотник на чудовищ");
             }
-            changed = true;
+            changed |= counterChanged;
         }
 
         if (BossRules.isBoss(victim.getMaxHealth(), AsteriaConfig.BOSS_HEALTH_THRESHOLD.get())
