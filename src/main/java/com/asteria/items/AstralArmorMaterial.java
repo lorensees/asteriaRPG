@@ -17,7 +17,7 @@ public enum AstralArmorMaterial implements IArmorMaterial {
         return durability[slot.getIndex()] * 33;
     }
     @Override public int getDamageReductionAmount(EquipmentSlotType slot) {
-        int[] reduction = {3, 8, 6, 3};
+        int[] reduction = {3, 6, 8, 3};
         return reduction[slot.getIndex()];
     }
     @Override public int getEnchantability() { return 18; }
