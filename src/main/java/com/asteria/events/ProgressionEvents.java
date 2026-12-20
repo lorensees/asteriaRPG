@@ -61,7 +61,8 @@ public final class ProgressionEvents {
                 long now = attacker.world.getGameTime();
                 long lastAward = attacker.getPersistentData().getLong("AsteriaSwordMasteryLastHit");
                 // One mastery point per ten ticks prevents rapid-hit and multi-target farming.
-                if (SwordMastery.canAwardHit(now, lastAward,\n                        attacker.getPersistentData().contains("AsteriaSwordMasteryLastHit"))) {
+                if (SwordMastery.canAwardHit(now, lastAward,
+                        attacker.getPersistentData().contains("AsteriaSwordMasteryLastHit"))) {
                     int gained = mastery.awardHit();
                     mastery.store(attacker);
                     attacker.getPersistentData().putLong("AsteriaSwordMasteryLastHit", now);
