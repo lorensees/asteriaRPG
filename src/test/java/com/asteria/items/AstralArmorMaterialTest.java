@@ -1,15 +1,16 @@
 package com.asteria.items;
 
+import net.minecraft.inventory.EquipmentSlotType;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 public class AstralArmorMaterialTest {
     @Test
     public void protectionMatchesFeetLegsChestHeadSlotOrder() {
-        assertEquals(3, AstralArmorProtection.forSlotIndex(0));
-        assertEquals(6, AstralArmorProtection.forSlotIndex(1));
-        assertEquals(8, AstralArmorProtection.forSlotIndex(2));
-        assertEquals(3, AstralArmorProtection.forSlotIndex(3));
+        assertEquals(3, AstralArmorProtection.forSlotIndex(EquipmentSlotType.FEET.getIndex()));
+        assertEquals(6, AstralArmorProtection.forSlotIndex(EquipmentSlotType.LEGS.getIndex()));
+        assertEquals(8, AstralArmorProtection.forSlotIndex(EquipmentSlotType.CHEST.getIndex()));
+        assertEquals(3, AstralArmorProtection.forSlotIndex(EquipmentSlotType.HEAD.getIndex()));
     }
 
     @Test(expected = IllegalArgumentException.class)
