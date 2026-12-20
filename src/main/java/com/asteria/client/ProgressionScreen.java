@@ -1,6 +1,11 @@
 package com.asteria.client;
 
 import com.asteria.network.AsteriaNetwork;
+import com.asteria.items.AsteriaWeapons;
+import com.asteria.items.AsteriaArmor;
+import com.asteria.items.RelicItems;
+import net.minecraft.client.Minecraft;
+import net.minecraft.item.ItemStack;
 import com.asteria.network.UpgradeAttributePacket;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.button.Button;
@@ -25,8 +30,9 @@ public final class ProgressionScreen extends Screen {
     private static final int TAB_RELICS = 4;
     private static final int TAB_CRAFTING = 5;
     private static final int TAB_STATS = 6;
+    private static final int TAB_ARSENAL = 7;
 
-    private final Button[] tabButtons = new Button[7];
+    private final Button[] tabButtons = new Button[8];
     private final Button[] upgradeButtons = new Button[4];
     private final List<Button> pageButtons = new ArrayList<>();
     private int panelLeft;
@@ -41,7 +47,7 @@ public final class ProgressionScreen extends Screen {
     protected void init() {
         panelLeft = (width - PANEL_WIDTH) / 2;
         panelTop = (height - PANEL_HEIGHT) / 2;
-        String[] names = {"Главная", "Квесты", "Гайды", "Боссы", "Реликвии", "Ремесло", "Статистика"};
+        String[] names = {"Главная", "Квесты", "Гайды", "Боссы", "Реликвии", "Ремесло", "Статистика", "Арсенал"};
         for (int i = 0; i < names.length; i++) {
             final int tab = i;
             tabButtons[i] = addButton(new Button(panelLeft + 13, panelTop + 48 + i * 31,
@@ -104,6 +110,7 @@ public final class ProgressionScreen extends Screen {
             case TAB_RELICS: renderRelics(matrix, l, t); break;
             case TAB_CRAFTING: renderCrafting(matrix, l, t); break;
             case TAB_STATS: renderStats(matrix, l, t); break;
+            case TAB_ARSENAL: renderArsenal(matrix, l, t); break;
             default: renderOverview(matrix, l, t);
         }
         super.render(matrix, mouseX, mouseY, partialTicks);
@@ -117,6 +124,7 @@ public final class ProgressionScreen extends Screen {
             case TAB_RELICS: return "КОЛЛЕКЦИЯ РЕЛИКВИЙ";
             case TAB_CRAFTING: return "МАСТЕРСКАЯ";
             case TAB_STATS: return "ХАРАКТЕРИСТИКИ";
+            case TAB_ARSENAL: return "АРСЕНАЛ ASTERIA";
             default: return "ПУТЬ ИСКАТЕЛЯ";
         }
     }
@@ -183,6 +191,35 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 152, "3. Нажми ПКМ по алтарю, чтобы выполнить наложение.", 0xFFBDB6C5);
         line(m, x, t + 180, "Жизненная сила — для брони; стремительность — для меча.", 0xFFE2B96E);
         line(m, x, t + 209, "Другие рецепты и схемы будут добавлены сюда.", 0xFF8F8798);
+    }
+
+    private void renderArsenal(MatrixStack m, int l, int t) {
+        int x = l + 153;
+        line(m, x, t + 88, "ЭКИПИРОВКА И РЕЛИКВИИ", 0xFFFFD98A);
+        ItemStack[] stacks = {
+                new ItemStack(AsteriaWeapons.GREAT_SCYTHE),
+                new ItemStack(AsteriaWeapons.GREATSWORD),
+                new ItemStack(AsteriaWeapons.GREAT_AXE),
+                new ItemStack(AsteriaWeapons.KATANA),
+                new ItemStack(AsteriaArmor.HELM),
+                new ItemStack(AsteriaArmor.CHEST),
+                new ItemStack(AsteriaArmor.LEGS),
+                new ItemStack(AsteriaArmor.BOOTS),
+                new ItemStack(RelicItems.VITAL_RELIC),
+                new ItemStack(RelicItems.SWIFT_RELIC)
+        };
+        String[] names = {"Большая коса", "Двуручный меч", "Боевой топор", "Катана",
+                "Шлем", "Нагрудник", "Поножи", "Сапоги", "Живучесть", "Стремительность"};
+        for (int i = 0; i < stacks.length; i++) {
+            int col = i % 4;
+            int row = i / 4;
+            int cellX = x + col * 70;
+            int cellY = t + 104 + row * 57;
+            fill(m, cellX, cellY, cellX + 64, cellY + 50, 0x88302934);
+            Minecraft.getInstance().getItemRenderer().renderItemAndEffectIntoGUI(stacks[i], cellX + 23, cellY + 3);
+            drawCenteredString(m, font, names[i], cellX + 32, cellY + 36, 0xFFE8E1D8);
+        }
+        line(m, x, t + 274, "Предметы ASTERIA вынесены в этот отдельный каталог.", 0xFFBDB6C5);
     }
 
     private void renderStats(MatrixStack m, int l, int t) {
