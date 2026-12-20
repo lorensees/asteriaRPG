@@ -88,9 +88,8 @@ public final class BossEncounterEvents {
                             player.getUniqueID());
                 }
             }
-        }
-            // Bosses have a modest chance to leave one relic for their top contributor.
-            // Rewards are granted server-side and only for tracked boss encounters.
+
+            // A tracked boss has a 35% chance to reward one relic to its top contributor.
             if (boss.getRNG().nextFloat() < 0.35F && !ranking.isEmpty()) {
                 net.minecraft.entity.player.PlayerEntity winner =
                         boss.world.getPlayerByUuid(ranking.get(0).getKey());
