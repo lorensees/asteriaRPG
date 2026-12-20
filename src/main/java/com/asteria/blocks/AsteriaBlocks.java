@@ -4,7 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,7 +25,7 @@ public final class AsteriaBlocks {
     @SubscribeEvent
     public static void registerBlockItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().register(new BlockItem(RELIC_ALTAR,
-                new Item.Properties().group(ItemGroup.DECORATIONS))
+                new Item.Properties())
                 .setRegistryName("asteria", "relic_altar"));
     }
 }
