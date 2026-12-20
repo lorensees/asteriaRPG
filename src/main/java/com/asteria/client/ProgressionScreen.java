@@ -108,7 +108,7 @@ public final class ProgressionScreen extends Screen {
         fill(matrix, l, t, r, t + 3, 0xFFC49A55);
         fill(matrix, l + 137, t + 39, l + 138, b - 42, 0xFF514333);
         fill(matrix, l + 12, t + 35, r - 12, t + 36, 0xFF514333);
-        drawCenteredString(matrix, font, "A S T E R I A", width / 2, t + 13, 0xFFFFD98A);
+        drawCenteredString(matrix, font, "A S T E R I A", PANEL_WIDTH / 2, t + 13, 0xFFFFD98A);
         font.drawString(matrix, pageTitle(), l + 153, t + 49, 0xFFFFD98A);
         font.drawString(matrix, "УРОВЕНЬ " + ClientProgressionState.getLevel(),
                 l + 153, t + 65, 0xFFBFB7C8);
@@ -200,8 +200,8 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 152, "• Ищи алтарь реликвий и подходящие предметы.", 0xFFBDB6C5);
         line(m, x, t + 180, "• Сила повышает урон.", 0xFFBDB6C5);
         line(m, x, t + 196, "• Стойкость снижает входящий урон.", 0xFFBDB6C5);
-        line(m, x, t + 198, "• Живучесть повышает максимум здоровья.", 0xFFBDB6C5);
-        line(m, x, t + 216, "• Ловкость повышает скорость передвижения.", 0xFFBDB6C5);
+        line(m, x, t + 214, "• Живучесть повышает максимум здоровья.", 0xFFBDB6C5);
+        line(m, x, t + 232, "• Ловкость повышает скорость передвижения.", 0xFFBDB6C5);
     }
 
     private void renderBosses(MatrixStack m, int l, int t) {
