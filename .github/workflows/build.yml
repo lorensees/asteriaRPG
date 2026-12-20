@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -32,10 +35,24 @@ jobs:
           mkdir -p "$GRADLE_USER_HOME/caches/forge_gradle/minecraft_user_repo/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550"
           gradle --no-daemon --refresh-dependencies --stacktrace --info build
 
-      - name: Upload mod jar
+      - name: Upload mod jar as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ASTERIA-Forge-1.16.5
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish public download release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-test
+          name: ASTERIA 0.1.0 — тестовая сборка
+          prerelease: true
+          make_latest: false
+          body: |
+            Тестовая сборка ASTERIA для Minecraft Forge 1.16.5.
+
+            Скачивание JAR доступно без аккаунта GitHub. Это техническая тестовая сборка: полноценная проверка в запущенном клиенте Minecraft ещё не подтверждена.
+          files: build/libs/*.jar
