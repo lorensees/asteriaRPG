@@ -149,12 +149,33 @@ public final class ProgressionScreen extends Screen {
 
     private void renderQuests(MatrixStack m, int l, int t) {
         int x = l + 153;
-        line(m, x, t + 94, "ПУТЬ ИСКАТЕЛЯ", 0xFFE9E2D8);
-        line(m, x, t + 117, "I. Развивай персонажа и получай уровни.", 0xFFBDB6C5);
-        line(m, x, t + 139, "II. Создай оружие и астральную броню.", 0xFFBDB6C5);
-        line(m, x, t + 161, "III. Победи босса и добудь реликвию.", 0xFFBDB6C5);
-        line(m, x, t + 194, "Это сюжетные ориентиры; автоматический", 0xFFE2B96E);
-        line(m, x, t + 208, "трекер квестов пока не реализован.", 0xFFE2B96E);
+        line(m, x, t + 91, "ЖУРНАЛ ИСПЫТАНИЙ", 0xFFE9E2D8);
+        questRow(m, x, t + 108, "Охотник на чудовищ",
+                ClientProgressionState.getQuestHostileKills(), 10,
+                ClientProgressionState.getQuestHostileKills() >= 10,
+                "Убей 10 враждебных существ");
+        questRow(m, x, t + 157, "Первое творение",
+                ClientProgressionState.isQuestCraftedGear() ? 1 : 0, 1,
+                ClientProgressionState.isQuestCraftedGear(),
+                "Создай любое оружие, броню или алтарь ASTERIA");
+        questRow(m, x, t + 206, "Падение титана",
+                ClientProgressionState.isQuestDefeatedBoss() ? 1 : 0, 1,
+                ClientProgressionState.isQuestDefeatedBoss(),
+                "Победи босса с большим запасом здоровья");
+    }
+
+    private void questRow(MatrixStack m, int x, int y, String title, int progress,
+                          int target, boolean complete, String description) {
+        fill(m, x, y, x + 286, y + 42, 0xAA302A38);
+        fill(m, x, y, x + 3, y + 42, complete ? 0xFF77B879 : 0xFFC49A55);
+        line(m, x + 10, y + 6, (complete ? "✓ " : "◇ ") + title,
+                complete ? 0xFF91D99A : 0xFFFFD98A);
+        line(m, x + 10, y + 19, description, 0xFFD0C8D6);
+        line(m, x + 244, y + 6, progress + "/" + target, 0xFFE8E1D8);
+        fill(m, x + 10, y + 34, x + 276, y + 38, 0xFF17141C);
+        int width = Math.max(0, Math.min(266, 266 * progress / target));
+        if (width > 0) fill(m, x + 10, y + 34, x + 10 + width, y + 38,
+                complete ? 0xFF77B879 : 0xFFC49A55);
     }
 
     private void renderGuide(MatrixStack m, int l, int t) {
