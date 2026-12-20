@@ -167,7 +167,12 @@ for path, doc in documents.items():
                     walk_loot(child)
         walk_loot(doc)
 
-# Every custom block must have a loot table so it does not vanish when mined.\nfor block in ("relic_altar",):\n    loot = ROOT / "data" / "asteria" / "loot_tables" / "blocks" / (block + ".json")\n    if not loot.exists():\n        fail(loot, "missing block drop loot table")\n\n# Every custom registry item must have an inventory model.
+# Every custom block must have a loot table so it does not vanish when mined.
+for block in ("relic_altar",):
+    loot = ROOT / "data" / "asteria" / "loot_tables" / "blocks" / (block + ".json")
+    if not loot.exists():
+        fail(loot, "missing block drop loot table")
+# Every custom registry item must have an inventory model.
 for item in sorted(registered - {"asteria:relic_altar"}):
     name = item.split(":", 1)[1]
     model = ASSETS / "asteria" / "models" / "item" / (name + ".json")
