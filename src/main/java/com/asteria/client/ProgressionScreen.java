@@ -150,6 +150,11 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 94, "Добро пожаловать в мир ASTERIA.", 0xFFE9E2D8);
         line(m, x, t + 112, "Твой путь начинается с исследования мира,", 0xFFBDB6C5);
         line(m, x, t + 125, "охоты на сильных противников и поиска реликвий.", 0xFFBDB6C5);
+        if (Minecraft.getInstance().player != null) {
+            line(m, x, t + 139, "Здоровье: "
+                    + Math.round(Minecraft.getInstance().player.getHealth()) + " / "
+                    + Math.round(Minecraft.getInstance().player.getMaxHealth()) + " HP", 0xFFE28B83);
+        }
         panel(m, x, t + 151, 286, 45, "ПРОГРЕСС", "Опыт: " + ClientProgressionState.getXp()
                 + " / " + displayXp(ClientProgressionState.getXpToNext()));
         panel(m, x, t + 204, 137, 42, "ОЧКИ РАЗВИТИЯ", Integer.toString(ClientProgressionState.getPoints()));
@@ -273,8 +278,8 @@ public final class ProgressionScreen extends Screen {
             line(m, x + 9, y + 9, names[i], 0xFFE8E1D8);
             line(m, l + 383, y + 9, ClientProgressionState.getAttribute(i) + " / 100", 0xFFFFD98A);
         }
-        line(m, x, t + 255, "Сила +1% урона; Живучесть +0,5 HP/ур.", 0xFFBDB6C5);
-        line(m, x, t + 269, "Ловкость +0,25% скорости; Стойкость -0,5%.", 0xFFBDB6C5);
+        line(m, x, t + 255, "За очко: Сила +1% урона; Живучесть +0,5 HP.", 0xFFBDB6C5);
+        line(m, x, t + 269, "За очко: Ловкость +0,25% скорости; Стойкость -0,5%.", 0xFFBDB6C5);
         line(m, x, t + 283, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
     }
 
