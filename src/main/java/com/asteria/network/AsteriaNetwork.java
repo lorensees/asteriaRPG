@@ -14,7 +14,7 @@ import net.minecraftforge.fml.network.simple.SimpleChannel;
 import java.util.Optional;
 
 public final class AsteriaNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ASTERIA.MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
@@ -57,6 +57,6 @@ public final class AsteriaNetwork {
         if (player == null || player.connection == null) return;
         QuestProgress quests = QuestProgress.get(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new QuestSyncPacket(
-                quests.getHostileKills(), quests.isCraftedGear(), quests.isDefeatedBoss()));
+                quests.getHostileKills(), quests.isCraftedGear(), quests.isDefeatedBoss(), quests.isInfusedGear()));
     }
 }
