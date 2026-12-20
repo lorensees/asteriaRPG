@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: Validate resource JSON and PNG files
+        run: python3 scripts/validate_resources.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
