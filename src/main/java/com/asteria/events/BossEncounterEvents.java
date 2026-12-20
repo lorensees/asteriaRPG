@@ -15,6 +15,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -24,6 +25,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Server-side boss encounter tracking using the shared configurable health rule. */
@@ -45,7 +48,7 @@ public final class BossEncounterEvents {
             ServerBossInfo bar = new ServerBossInfo(boss.getDisplayName(),
                     BossInfo.Color.PURPLE, BossInfo.Overlay.PROGRESS);
             bar.setVisible(true);
-            return new Encounter(bar);
+            return new Encounter(bar, boss);
         });
 
         if (event.getSource().getTrueSource() instanceof ServerPlayerEntity) {
@@ -53,11 +56,7 @@ public final class BossEncounterEvents {
             encounter.damage.merge(attacker.getUniqueID(), (double) event.getAmount(), Double::sum);
         }
 
-        float max = Math.max(1.0F, boss.getMaxHealth());
         encounter.bar.setName(boss.getDisplayName());
-        float predictedHealth = Math.max(0.0F, boss.getHealth() - event.getAmount());
-        encounter.bar.setPercent(Math.max(0.0F, Math.min(1.0F, predictedHealth / max)));
-
         AxisAlignedBB area = boss.getBoundingBox().grow(TRACK_RADIUS);
         for (net.minecraft.entity.player.PlayerEntity player : boss.world.getPlayers()) {
             if (player instanceof ServerPlayerEntity && area.contains(player.getPositionVec())) {
@@ -66,6 +65,33 @@ public final class BossEncounterEvents {
         }
     }
 
+    /** Keep the boss bar limited to players currently near the encounter. */
+    @SubscribeEvent
+    public static void onWorldTick(TickEvent.WorldTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.world.isRemote) return;
+        for (Encounter encounter : ENCOUNTERS.values()) {
+            LivingEntity boss = encounter.boss;
+            if (boss.world != event.world) continue;
+            if (!boss.isAlive()) {
+                if (ENCOUNTERS.remove(boss.getUniqueID(), encounter)) clearBar(encounter);
+                continue;
+            }
+            float max = Math.max(1.0F, boss.getMaxHealth());
+            encounter.bar.setPercent(Math.max(0.0F, Math.min(1.0F, boss.getHealth() / max)));
+            AxisAlignedBB area = boss.getBoundingBox().grow(TRACK_RADIUS);
+            Set<UUID> nearby = new HashSet<>();
+            for (net.minecraft.entity.player.PlayerEntity player : event.world.getPlayers()) {
+                if (player instanceof ServerPlayerEntity && area.contains(player.getPositionVec())) {
+                    ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
+                    nearby.add(serverPlayer.getUniqueID());
+                    encounter.bar.addPlayer(serverPlayer);
+                }
+            }
+            for (ServerPlayerEntity tracked : new ArrayList<>(encounter.bar.getPlayers())) {
+                if (!nearby.contains(tracked.getUniqueID())) encounter.bar.removePlayer(tracked);
+            }
+        }
+    }
     @SubscribeEvent
     public static void onBossDeath(LivingDeathEvent event) {
         LivingEntity boss = event.getEntityLiving();
@@ -138,7 +164,11 @@ public final class BossEncounterEvents {
 
     private static final class Encounter {
         private final ServerBossInfo bar;
+        private final LivingEntity boss;
         private final Map<UUID, Double> damage = new HashMap<>();
-        private Encounter(ServerBossInfo bar) { this.bar = bar; }
+        private Encounter(ServerBossInfo bar, LivingEntity boss) {
+            this.bar = bar;
+            this.boss = boss;
+        }
     }
 }
