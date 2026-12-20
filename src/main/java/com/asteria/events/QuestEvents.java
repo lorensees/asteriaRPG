@@ -10,7 +10,7 @@ import com.asteria.progression.BossRules;
 import com.asteria.progression.PlayerProgression;
 import com.asteria.progression.QuestProgress;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.monster.MonsterEntity;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,7 +32,7 @@ public final class QuestEvents {
         QuestProgress quests = QuestProgress.get(player);
         boolean changed = false;
 
-        if (victim instanceof MonsterEntity) {
+        if (victim instanceof IMob) {
             boolean counterChanged = quests.recordHostileKill();
             if (counterChanged && quests.getHostileKills() == 10) {
                 reward(player, 100, "Квест выполнен: Охотник на чудовищ");
