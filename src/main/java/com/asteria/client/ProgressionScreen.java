@@ -4,6 +4,8 @@ import com.asteria.network.AsteriaNetwork;
 import com.asteria.items.AsteriaWeapons;
 import com.asteria.items.AsteriaArmor;
 import com.asteria.items.RelicItems;
+import com.asteria.blocks.AsteriaBlocks;
+import net.minecraft.item.Item;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import com.asteria.network.UpgradeAttributePacket;
@@ -190,7 +192,7 @@ public final class ProgressionScreen extends Screen {
         line(m, x, t + 134, "2. Возьми подходящую реликвию во вторую руку.", 0xFFBDB6C5);
         line(m, x, t + 152, "3. Нажми ПКМ по алтарю, чтобы выполнить наложение.", 0xFFBDB6C5);
         line(m, x, t + 180, "Жизненная сила — для брони; стремительность — для меча.", 0xFFE2B96E);
-        line(m, x, t + 209, "Другие рецепты и схемы будут добавлены сюда.", 0xFF8F8798);
+        line(m, x, t + 209, "Оружие и броня создаются на верстаке; алтарь — по рецепту.", 0xFF8F8798);
     }
 
     private void renderArsenal(MatrixStack m, int l, int t) {
@@ -206,10 +208,11 @@ public final class ProgressionScreen extends Screen {
                 new ItemStack(AsteriaArmor.LEGS),
                 new ItemStack(AsteriaArmor.BOOTS),
                 new ItemStack(RelicItems.VITAL_RELIC),
-                new ItemStack(RelicItems.SWIFT_RELIC)
+                new ItemStack(RelicItems.SWIFT_RELIC),
+                new ItemStack(Item.getItemFromBlock(AsteriaBlocks.RELIC_ALTAR))
         };
         String[] names = {"Большая коса", "Двуручный меч", "Боевой топор", "Катана",
-                "Шлем", "Нагрудник", "Поножи", "Сапоги", "Живучесть", "Стремительность"};
+                "Шлем", "Нагрудник", "Поножи", "Сапоги", "Живучесть", "Стремительность", "Алтарь реликвий"};
         for (int i = 0; i < stacks.length; i++) {
             int col = i % 4;
             int row = i / 4;
