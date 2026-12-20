@@ -273,7 +273,9 @@ public final class ProgressionScreen extends Screen {
             line(m, x + 9, y + 9, names[i], 0xFFE8E1D8);
             line(m, l + 383, y + 9, ClientProgressionState.getAttribute(i) + " / 100", 0xFFFFD98A);
         }
-        line(m, x, t + 255, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
+        line(m, x, t + 255, "Сила +1% урона; Живучесть +0,5 HP/ур.", 0xFFBDB6C5);
+        line(m, x, t + 269, "Ловкость +0,25% скорости; Стойкость -0,5%.", 0xFFBDB6C5);
+        line(m, x, t + 283, "Мастерство меча: " + ClientProgressionState.getSwordMasteryLevel(), 0xFFB9A5E8);
     }
 
     private void panel(MatrixStack m, int x, int y, int w, int h, String title, String value) {
