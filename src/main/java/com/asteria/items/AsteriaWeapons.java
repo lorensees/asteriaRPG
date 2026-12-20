@@ -2,7 +2,6 @@ package com.asteria.items;
 
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemTier;
 import net.minecraft.item.SwordItem;
 import net.minecraftforge.event.RegistryEvent;
@@ -13,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "asteria", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class AsteriaWeapons {
     public static final Item GREAT_SCYTHE = new SwordItem(ItemTier.DIAMOND, 3, -2.8F,
-            new Item.Properties().group(ItemGroup.COMBAT).maxStackSize(1));
+            new Item.Properties()maxStackSize(1));
     public static final Item GREATSWORD = new SwordItem(ItemTier.DIAMOND, 5, -3.1F,
             new Item.Properties().group(ItemGroup.COMBAT).maxStackSize(1));
     public static final Item GREAT_AXE = new AxeItem(ItemTier.DIAMOND, 5.5F, -3.2F,
