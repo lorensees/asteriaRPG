@@ -16,6 +16,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingJumpEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -81,6 +82,16 @@ public final class ProgressionEvents {
             if (endurance > 0) {
                 event.setAmount(event.getAmount() * (1.0F - Math.min(0.25F, endurance * 0.005F)));
             }
+        }
+    }
+
+    /** ASTERIA reduces the vanilla jump impulse to make early exploration deliberate. */
+    @SubscribeEvent
+    public static void onLivingJump(LivingJumpEvent event) {
+        LivingEntity entity = event.getEntityLiving();
+        if (entity instanceof PlayerEntity && !entity.world.isRemote) {
+            entity.setMotion(entity.getMotion().mul(1.0D, 0.65D, 1.0D));
+            entity.velocityChanged = true;
         }
     }
 

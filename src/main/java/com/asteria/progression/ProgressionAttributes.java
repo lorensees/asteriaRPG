@@ -14,6 +14,12 @@ import java.util.UUID;
  * Replacing a modifier by UUID prevents stacking across ticks or equipment changes.
  */
 public final class ProgressionAttributes {
+    // Vanilla starts at 20 HP (10 hearts); ASTERIA starts at 4 HP (2 hearts).
+    private static final UUID STARTING_HEALTH_MODIFIER_ID =
+            UUID.fromString("6d3e2e8a-5e1a-4f3e-9f31-1a2c9a7b4105");
+    // Deliberately slower baseline; Dexterity and the swift relic offset this.
+    private static final UUID STARTING_SPEED_MODIFIER_ID =
+            UUID.fromString("6d3e2e8a-5e1a-4f3e-9f31-1a2c9a7b4106");
     private static final UUID VITALITY_MODIFIER_ID =
             UUID.fromString("6d3e2e8a-5e1a-4f3e-9f31-1a2c9a7b4101");
     private static final UUID DEXTERITY_MODIFIER_ID =
@@ -27,6 +33,11 @@ public final class ProgressionAttributes {
 
     public static void apply(PlayerEntity player, PlayerProgression progression) {
         if (player == null || progression == null || player.world.isRemote) return;
+
+        applyModifier(player.getAttribute(Attributes.MAX_HEALTH), STARTING_HEALTH_MODIFIER_ID,
+                "ASTERIA Starting Health", -16.0D, AttributeModifier.Operation.ADDITION);
+        applyModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), STARTING_SPEED_MODIFIER_ID,
+                "ASTERIA Starting Slowness", -0.35D, AttributeModifier.Operation.MULTIPLY_BASE);
 
         applyModifier(player.getAttribute(Attributes.MAX_HEALTH), VITALITY_MODIFIER_ID,
                 "ASTERIA Vitality", progression.getVitality() * 0.5D,
@@ -55,7 +66,7 @@ public final class ProgressionAttributes {
                                       AttributeModifier.Operation operation) {
         if (instance == null) return;
         AttributeModifier current = instance.getModifier(id);
-        if (amount <= 0.0D) {
+        if (amount == 0.0D) {
             if (current != null) instance.removeModifier(id);
             return;
         }
