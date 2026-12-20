@@ -114,6 +114,7 @@ public final class ProgressionEvents {
         PlayerProgression oldData = PlayerProgression.get(event.getOriginal());
         oldData.store(event.getPlayer());
         QuestProgress.copy(event.getOriginal(), event.getPlayer());
+        SwordMastery.copy(event.getOriginal(), event.getPlayer());
         ProgressionAttributes.apply(event.getPlayer(), oldData);
     }
 
